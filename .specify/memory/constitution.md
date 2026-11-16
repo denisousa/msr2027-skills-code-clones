@@ -1,27 +1,18 @@
 <!--
-Sync Impact Report (2.1.0)
-- Version change: 2.0.0 → 2.1.0
-- Modified principles: VI. Separated Manual Validation — two reviewers (human author + AI
-  agent) replace two reviewers plus a third tie-breaker; the human's label is final on
-  disagreement. Reviewer sheets carry no reviewer-id or timestamp columns (the file identifies
-  the reviewer; the agent's model id is recorded in the config and results).
-- Templates/docs updated: spec.md, plan.md, tasks.md, data-model.md, quickstart.md, research.md,
-  contracts/validation-files.md, docs/validation-guide.md.
-
-Sync Impact Report (2.0.0)
-- Version change: 1.0.0 → 2.0.0
-- Modified principles:
-  - I. English-Only Code → IX. English-Only Code (renumbered)
-  - II. Python Only → X. Python Only (renumbered)
-  - III. Numbered Pipeline Scripts → XI. Numbered Independent Scripts (redefined: numbering
-    now starts at 1_ instead of 0_; adds independent execution and no hard-coded paths/credentials)
-  - IV. Library-First → XII. Library-First (renumbered)
-  - V. Clean and Concise Code → XIII. Clean and Concise Code (renumbered)
-- Added principles: I. Reproducibility, II. Traceability, III. Incremental Execution,
-  IV. Research Data, V. Temporal Correctness, VI. Separated Manual Validation, VII. Modularity,
-  VIII. Documentation
-- Added sections: none (Data Constraints and Development Workflow expanded)
+Sync Impact Report (2.2.0)
+- Version change: 2.1.0 → 2.2.0 (MINOR: materially expanded guidance in one principle)
+- Modified principles: VI. Separated Manual Validation → VI. Separated Validation and Coding
+  - The human + AI agent two-reviewer workflow is scoped to labeling validation (skills:
+    primary/secondary/not_relevant; commits: duplication-related or not).
+  - Added: qualitative coding by two independent human coders with a versioned codebook,
+    inter-coder agreement before consensus, consensus stored separately with its origin.
+  - Added: agent-only labels stored separately, marked `agent_only`, with the agent's error
+    estimated on a human-validated sample.
+  - Hand-edited files are limited to reviewer and coder sheets (consistent with Principle I).
+- Added sections: none
 - Removed sections: none
+- Templates requiring updates: none (templates read the constitution at run time)
+  ⚠ specs/001-duplication-skills-genealogy keeps its human + agent validation (still compliant).
 - Follow-up TODOs: none
 -->
 
@@ -85,18 +76,33 @@ Rationale: open, documented formats make the replication package usable without 
 
 Rationale: timezone-naive dates silently shift events across boundaries and corrupt orderings.
 
-### VI. Separated Manual Validation
+### VI. Separated Validation and Coding
 
 - Heuristic (automatic) classifications MUST be stored separately from manually validated
   classifications; neither overwrites the other.
-- Each reviewer's decisions MUST be stored independently (one file per reviewer; the file
-  identifies the reviewer). The agent's model id MUST be recorded with the results.
-- The validation workflow MUST use two independent reviewers: a human author and an AI agent. On disagreement the human's label is
-  final; the final label records whether it came from agreement or from the human's decision.
-- Inter-rater agreement (e.g., Cohen's kappa) SHOULD be computed from the independent decisions
-  and reported together with the list of disagreements.
+- Each reviewer's or coder's decisions MUST be stored independently (one file per person or agent;
+  the file identifies who produced it). The agent's model id MUST be recorded with the results.
+  Reviewer and coder sheets are the only files edited by hand (Principle I).
+- **Labeling validation** (skills: `primary`, `secondary`, `not_relevant`; commits:
+  duplication-related or not) MUST use two independent reviewers: a human author and an AI agent.
+  On disagreement the human's label is final; the final label records whether it came from
+  agreement or from the human's decision. Inter-rater agreement (e.g., Cohen's kappa) MUST be
+  reported together with the list of disagreements.
+- **Qualitative coding** (assigning themes or dimensions to skill contents) MUST be done by two
+  independent human coders, each coding separately in their own file against a versioned
+  codebook. Every code MUST cite the skill identifier and the excerpt that supports it. Inter-coder
+  agreement MUST be measured before consensus, per code (presence/absence) or with Krippendorff's
+  alpha when a unit may receive several codes, and reported with the codebook version. The
+  consensus label MUST be stored separately from both coders' files and record whether it came
+  from agreement or from discussion. Codebook changes MUST create a new codebook version; units
+  coded with an earlier version keep that version recorded.
+- **Agent-only labels** (produced by an AI agent without human review, e.g., classifying the
+  remaining candidates at scale) MUST be stored separately from validated labels and marked
+  `agent_only`. The agent's error MUST be estimated on a human-validated sample labeled with the
+  same model and prompt version, and reported with every result that uses agent-only labels.
 
-Rationale: separating labels makes heuristic accuracy measurable and the validation auditable.
+Rationale: separating labels makes heuristic and agent accuracy measurable, and keeping each
+coder's work apart makes the validation and the qualitative analysis auditable.
 
 ### VII. Modularity
 
@@ -181,4 +187,4 @@ Versioning follows semantic versioning: MAJOR for removed or redefined principle
 principles or sections, PATCH for clarifications. Every spec, plan, and code review MUST check
 compliance with the principles above; any deviation MUST be justified in the plan.
 
-**Version**: 2.1.0 | **Ratified**: 2026-10-29 | **Last Amended**: 2026-10-29
+**Version**: 2.2.0 | **Ratified**: 2026-10-29 | **Last Amended**: 2026-11-16
