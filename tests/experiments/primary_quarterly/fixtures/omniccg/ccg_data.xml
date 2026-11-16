@@ -1,0 +1,24 @@
+<lineages>
+<lineage genealogy="1" birth="Unknown" birth_gap="" death="Complete-Removal" death_hash="bbbb" death_date="2025-09-10T12:00:00-03:00" death_author="Dev" death_gap="3">
+	<version nr="1" hash="H1" date="D1" evolution="None" change="None" author="Dev" n_evo="0" n_cha="0" clones_LOC="16" >
+		<class nclones="2">
+			<source file="src/a.py" startline="1" endline="8" function_name="total_a" hash="x1"></source>
+			<source file="src/b.py" startline="1" endline="8" function_name="total_b" hash="x2"></source>
+		</class>
+	</version>
+</lineage>
+<lineage genealogy="2" birth="Complete-Introduction" birth_gap="1" death="None" death_hash="" death_date="" death_author="" death_gap="">
+	<version nr="1" hash="H1" date="D1" evolution="None" change="None" author="Dev" n_evo="0" n_cha="0" clones_LOC="6" >
+		<class nclones="2">
+			<source file="src/c.py" startline="1" endline="3" function_name="c" hash="y1"></source>
+			<source file="src/d.py" startline="1" endline="3" function_name="d" hash="y2"></source>
+		</class>
+	</version>
+	<version nr="3" hash="H3" date="D3" evolution="Same" change="Same" author="Dev" n_evo="0" n_cha="0" clones_LOC="6" >
+		<class nclones="2">
+			<source file="src/c.py" startline="1" endline="3" function_name="c" hash="y1"></source>
+			<source file="src/d.py" startline="1" endline="3" function_name="d" hash="y2"></source>
+		</class>
+	</version>
+</lineage>
+</lineages>
