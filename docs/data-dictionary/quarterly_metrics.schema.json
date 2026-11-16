@@ -1,0 +1,70 @@
+{
+  "description": "Clone metrics per repository and quarter (interim/primary_quarterly/quarterly_metrics.csv).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "quarter",
+      "type": "string",
+      "description": "Quarter"
+    },
+    {
+      "name": "version_sha",
+      "type": "string",
+      "description": "Analyzed version; empty for `no_commits`/`no_version`"
+    },
+    {
+      "name": "n_clone_classes",
+      "type": "integer",
+      "description": "Clone classes present"
+    },
+    {
+      "name": "n_fragments",
+      "type": "integer",
+      "description": "Clone fragments in those classes"
+    },
+    {
+      "name": "cloned_loc",
+      "type": "integer",
+      "description": "Lines covered by at least one fragment"
+    },
+    {
+      "name": "total_loc",
+      "type": "integer",
+      "description": "Lines of analyzed files (language extension, no `test` in name)"
+    },
+    {
+      "name": "clone_ratio",
+      "type": "number",
+      "description": "`cloned_loc / total_loc`; empty when `total_loc` is 0"
+    },
+    {
+      "name": "clone_density",
+      "type": "number",
+      "description": "OmniCCG clone density (%)"
+    },
+    {
+      "name": "genealogies_born",
+      "type": "integer",
+      "description": "Genealogies whose first version is this one"
+    },
+    {
+      "name": "genealogies_dead",
+      "type": "integer",
+      "description": "Lineages that disappeared at this version"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "`analyzed`, `no_commits`, `no_version`, `failed`, or `no_clones`"
+    },
+    {
+      "name": "carried_forward",
+      "type": "boolean",
+      "description": "Metrics copied from `carried_from_quarter` (`no_commits`)"
+    }
+  ]
+}

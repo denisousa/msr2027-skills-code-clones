@@ -1,0 +1,70 @@
+{
+  "description": "Repositories holding a SKILL.md copy of a primary duplication skill (interim/primary_quarterly/repositories.csv).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "repo_slug",
+      "type": "string",
+      "description": "`owner__name`, used for paths"
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "description": "GitHub URL"
+    },
+    {
+      "name": "skill_ids",
+      "type": "string",
+      "description": "`<repo>:<path>` of each primary copy, `;`-separated"
+    },
+    {
+      "name": "content_shas",
+      "type": "string",
+      "description": "Primary content hashes, `;`-separated"
+    },
+    {
+      "name": "n_primary_copies",
+      "type": "integer",
+      "description": "Number of primary `SKILL.md` copies"
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "description": "GitHub primary language (GitSkills `repos.language`)"
+    },
+    {
+      "name": "stars",
+      "type": "integer",
+      "description": "GitSkills `repos.stars`"
+    },
+    {
+      "name": "is_fork",
+      "type": "boolean",
+      "description": "GitSkills `repos.is_fork`"
+    },
+    {
+      "name": "language_code",
+      "type": "string",
+      "description": "OmniCCG language code (`py`, `java`, `cs`, `rb`) or empty"
+    },
+    {
+      "name": "eligibility",
+      "type": "string",
+      "description": "`eligible` or `excluded`"
+    },
+    {
+      "name": "exclusion_reason",
+      "type": "string",
+      "description": "`unknown_language`, `unsupported_language`, `fork`, or empty; later exclusions are in the final funnel"
+    },
+    {
+      "name": "sha_status",
+      "type": "string",
+      "description": "`gitskills_no_sha`: the introduction SHA is recovered in skill_introductions.csv (Constitution II)"
+    }
+  ]
+}

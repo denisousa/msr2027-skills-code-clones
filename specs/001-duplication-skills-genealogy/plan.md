@@ -9,7 +9,8 @@
 A numbered, resumable Python pipeline (scripts `1_` … `15_`) that answers RQ1 and RQ2. RQ1:
 scan the GitSkills SQLite database (read-only) with a versioned regex heuristic over
 `SKILL.md` files with valid front matter, sample candidates reproducibly, and consolidate a
-three-reviewer, three-level validation (primary/secondary/not relevant). RQ2: select
+two-reviewer (human author + AI agent), three-level validation (primary/secondary/not
+relevant; the human's label is final on disagreement). RQ2: select
 repositories holding validated skills (C, C#, Java, Python, PHP, Ruby; non-fork; ≥ 100 stars),
 clone them, recover adoption commits, mine commits up to the fixed cut-off 2026-10-29T23:59:59Z,
 analyze merge commits as versions (replicating OmniCCG's selection), extract clone genealogies
@@ -60,7 +61,7 @@ checkpoint/resume at unit granularity; no hard-coded paths or credentials; deter
 | III. Incremental Execution | Unit outputs written atomically; skip-if-done; `failures.csv` per stage | ✅ |
 | IV. Research Data | CSV/JSONL; Frictionless schemas for every dataset; exclusions are status columns, never deletions | ✅ |
 | V. Temporal Correctness | ISO 8601 with offset + UTC twins; `analysis_start`/`analysis_end` and 90-day windows are explicit parameters stored with outputs | ✅ |
-| VI. Separated Manual Validation | Heuristic outputs separate from reviewer files; one file per reviewer; R3 tie-break; kappa | ✅ |
+| VI. Separated Manual Validation | Heuristic outputs separate from reviewer files; one file per reviewer (`human.csv`, `agent.csv`); human label final on disagreement; kappa (human vs. agent) | ✅ (constitution 2.1.0) |
 | VII. Modularity | Collection (1–2), classification/validation (3–4, 11–12), mining (5–9), genealogy (10), linking/analysis (13–15) are separate scripts communicating via files | ✅ |
 | VIII. Documentation | `quickstart.md` → `docs/reproduce.md`; per-stage reproduction steps; data dictionaries | ✅ |
 | IX. English-Only Code | All code, comments, logs in English | ✅ |

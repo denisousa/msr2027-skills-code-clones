@@ -1,0 +1,15 @@
+{
+  "description": "Population funnel counts (interim/population_exclusions.csv).",
+  "fields": [
+    {
+      "name": "step",
+      "type": "string",
+      "description": "`rows`, `representatives`, an exclusion reason, or `population`"
+    },
+    {
+      "name": "count",
+      "type": "integer",
+      "description": "Number of rows at that step"
+    }
+  ]
+}

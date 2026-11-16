@@ -1,0 +1,25 @@
+{
+  "description": "Repository counts from selection to comparison (processed/primary_quarterly/repository_funnel.csv).",
+  "fields": [
+    {
+      "name": "step",
+      "type": "string",
+      "description": "`primary_repositories`, `eligible`, `excluded`, `cloned`, `adoption_recovered`, or `comparable`"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "description": "For `excluded`: `unsupported_language`, `unknown_language`, `fork`, `clone_failed`, `adoption_unknown`, `no_before_period`, `no_after_period`"
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "description": "GitHub language"
+    },
+    {
+      "name": "n_repositories",
+      "type": "integer",
+      "description": "Number of repositories"
+    }
+  ]
+}

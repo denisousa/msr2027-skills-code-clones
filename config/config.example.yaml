@@ -1,0 +1,50 @@
+# Pipeline configuration. Copy to config/config.yaml (git-ignored) and adjust.
+# Any field can be overridden with environment variables: DUPSKILLS_<SECTION>__<FIELD>.
+
+paths:
+  data_dir: data
+  database: data/raw/agent_skills_release.db
+  repos_dir: data/raw/repos
+
+analysis:
+  start: "2025-01-01T00:00:00Z"
+  end: "2026-10-29T23:59:59Z"
+  window_days: 90
+
+repositories:
+  # GitHub primary language -> NiCad/OmniCCG language code
+  languages:
+    C: c
+    "C#": cs
+    Java: java
+    Python: py
+    PHP: php
+    Ruby: rb
+  min_stars: 100
+  exclude_forks: true
+  min_merges_per_window: 2
+  max_size_mb: 2000
+  clone_timeout_s: 1800
+
+validation:
+  seed: 2026
+  max_population: 400
+  confidence: 0.95
+  margin: 0.05
+  agent_model: claude-opus-5-5  # model id of the agent reviewer (agent.csv)
+
+genealogy:
+  extractor: stub
+  omniccg_bin: omniccg
+  detector: nicad
+  timeout_s: 21600
+
+primary_quarterly:
+  start: "2025-01-01T00:00:00Z"
+  end: "2026-09-30T23:59:59Z"     # last complete quarter; never derived from the run date
+  period: quarterly                # OmniCCG --period
+  min_comparable_for_test: 5
+
+scan:
+  batch_size: 100000
+  skill_heuristic: config/heuristics/skill_terms_v1.yaml

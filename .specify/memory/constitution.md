@@ -1,5 +1,14 @@
 <!--
-Sync Impact Report
+Sync Impact Report (2.1.0)
+- Version change: 2.0.0 → 2.1.0
+- Modified principles: VI. Separated Manual Validation — two reviewers (human author + AI
+  agent) replace two reviewers plus a third tie-breaker; the human's label is final on
+  disagreement. Reviewer sheets carry no reviewer-id or timestamp columns (the file identifies
+  the reviewer; the agent's model id is recorded in the config and results).
+- Templates/docs updated: spec.md, plan.md, tasks.md, data-model.md, quickstart.md, research.md,
+  contracts/validation-files.md, docs/validation-guide.md.
+
+Sync Impact Report (2.0.0)
 - Version change: 1.0.0 → 2.0.0
 - Modified principles:
   - I. English-Only Code → IX. English-Only Code (renumbered)
@@ -80,11 +89,12 @@ Rationale: timezone-naive dates silently shift events across boundaries and corr
 
 - Heuristic (automatic) classifications MUST be stored separately from manually validated
   classifications; neither overwrites the other.
-- Each reviewer's decisions MUST be stored independently (one file or column set per reviewer),
-  with reviewer ID and timestamp.
-- The validation workflow MUST support two independent reviewers plus a third reviewer who
-  resolves disagreements; the final label records whether it came from agreement or resolution.
-- Inter-rater agreement (e.g., Cohen's kappa) SHOULD be computed from the independent decisions.
+- Each reviewer's decisions MUST be stored independently (one file per reviewer; the file
+  identifies the reviewer). The agent's model id MUST be recorded with the results.
+- The validation workflow MUST use two independent reviewers: a human author and an AI agent. On disagreement the human's label is
+  final; the final label records whether it came from agreement or from the human's decision.
+- Inter-rater agreement (e.g., Cohen's kappa) SHOULD be computed from the independent decisions
+  and reported together with the list of disagreements.
 
 Rationale: separating labels makes heuristic accuracy measurable and the validation auditable.
 
@@ -171,4 +181,4 @@ Versioning follows semantic versioning: MAJOR for removed or redefined principle
 principles or sections, PATCH for clarifications. Every spec, plan, and code review MUST check
 compliance with the principles above; any deviation MUST be justified in the plan.
 
-**Version**: 2.0.0 | **Ratified**: 2026-10-29 | **Last Amended**: 2026-10-29
+**Version**: 2.1.0 | **Ratified**: 2026-10-29 | **Last Amended**: 2026-10-29

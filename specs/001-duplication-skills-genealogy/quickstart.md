@@ -35,13 +35,12 @@ has ≥ 1 matched term. Re-running produces byte-identical outputs (SC-001).
 
 ```bash
 uv run python scripts/3_build_skill_validation.py --seed 2026
-# reviewers 1 and 2 fill their sheets
-uv run python scripts/4_consolidate_skill_validation.py   # emits reviewer_3.csv
-# reviewer 3 fills disagreements
-uv run python scripts/4_consolidate_skill_validation.py   # emits final decisions + kappa
+# the human fills human.csv and the agent fills agent.csv, independently
+uv run python scripts/4_consolidate_skill_validation.py   # final decisions, disagreements.csv, kappa
 ```
 
-Expected: same seed → same sample; no item left `pending`; `agreement.json` present.
+Expected: same seed → same sample; no item left pending; disagreements resolved by the human's
+label (`origin = human_decision`); `agreement.json` present.
 Test shortcut: `uv run pytest tests/integration/test_validation.py`.
 
 ## Scenario 3 — Repositories and adoption (US3)
@@ -72,7 +71,7 @@ to OmniCCG changes no other stage (SC-009); every row has SHA, date, time, timez
 
 ```bash
 uv run python scripts/11_flag_commits.py
-# commit validation: R1/R2, then R3, as in Scenario 2
+# commit validation: human.csv and agent.csv, as in Scenario 2
 uv run python scripts/12_consolidate_commit_validation.py
 uv run python scripts/13_link_commits_genealogies.py
 ```

@@ -49,8 +49,12 @@ Phase 0 decisions for [plan.md](plan.md). Each entry: Decision, Rationale, Alter
 - **Decision**: Cohen's kappa via `sklearn.metrics.cohen_kappa_score` (unweighted for binary
   commit labels; linear-weighted for the ordinal skill label primary/secondary/not relevant).
 - **Rationale**: Standard in MSR validation; library-first.
-- **Alternatives**: Krippendorff's alpha (useful for >2 raters; here agreement is between R1
-  and R2 only).
+- **Alternatives**: Krippendorff's alpha (useful for >2 raters; here agreement is between the
+  human and the agent only).
+- **Reviewers** (revised 2026-10-29): two raters — a human author and an AI agent (Claude,
+  recorded by model id). The original design with a third human tie-breaker was dropped; on
+  disagreement the human's label is final. Kappa therefore measures human–agent agreement and is
+  reported, with the disagreement list, as evidence of the agent's reliability.
 
 ## R6. Cloning, updating, and anchoring repositories
 

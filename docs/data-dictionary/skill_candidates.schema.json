@@ -1,0 +1,80 @@
+{
+  "description": "Distinct skill contents matched by the skill heuristic (interim/skill_candidates.jsonl).",
+  "fields": [
+    {
+      "name": "content_sha",
+      "type": "string",
+      "description": "Content hash; one record per distinct content"
+    },
+    {
+      "name": "skill_id",
+      "type": "string",
+      "description": "Representative occurrence `<repo_full_name>:<path>`"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Front-matter name"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "Front-matter description"
+    },
+    {
+      "name": "content",
+      "type": "string",
+      "description": "Full SKILL.md text"
+    },
+    {
+      "name": "matched_terms",
+      "type": "array",
+      "description": "Term ids from the heuristic YAML, in YAML order"
+    },
+    {
+      "name": "matched_fields",
+      "type": "array",
+      "description": "Fields with a match: `name`, `description`, `content`"
+    },
+    {
+      "name": "match_snippets",
+      "type": "array",
+      "description": "Up to \u00b180 characters around the first match of each term"
+    },
+    {
+      "name": "strength",
+      "type": "string",
+      "description": "`strong` if any strong term matched, else `weak`"
+    },
+    {
+      "name": "noncode_flags",
+      "type": "array",
+      "description": "Annotations for likely non-code senses (never filters)"
+    },
+    {
+      "name": "selection_reason",
+      "type": "string",
+      "description": "Human-readable reason for selection"
+    },
+    {
+      "name": "heuristic_version",
+      "type": "string",
+      "description": "Version of the heuristic YAML"
+    },
+    {
+      "name": "commit_sha",
+      "type": "string",
+      "description": "Commit SHA of the skill; empty because GitSkills stores no SHAs"
+    },
+    {
+      "name": "sha_status",
+      "type": "string",
+      "description": "`gitskills_no_sha` (Constitution II) or `enriched_from_git`"
+    },
+    {
+      "name": "n_copies",
+      "type": "integer",
+      "description": "Occurrences named exactly `SKILL.md` sharing this content"
+    }
+  ]
+}

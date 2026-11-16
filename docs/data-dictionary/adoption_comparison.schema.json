@@ -1,0 +1,100 @@
+{
+  "description": "Before/after adoption summaries per repository and metric (processed/primary_quarterly/adoption_comparison.csv).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "description": "GitHub language"
+    },
+    {
+      "name": "metric",
+      "type": "string",
+      "description": "`n_clone_classes`, `n_fragments`, `cloned_loc`, or `clone_ratio`"
+    },
+    {
+      "name": "adoption_committed_at_utc",
+      "type": "string",
+      "description": "Before/after boundary, ISO 8601 with offset"
+    },
+    {
+      "name": "n_before",
+      "type": "integer",
+      "description": "Quarters with a value before adoption (incl. carried forward)"
+    },
+    {
+      "name": "n_after",
+      "type": "integer",
+      "description": "Quarters with a value at or after adoption"
+    },
+    {
+      "name": "mean_before",
+      "type": "number",
+      "description": "Mean before adoption"
+    },
+    {
+      "name": "median_before",
+      "type": "number",
+      "description": "Median before adoption"
+    },
+    {
+      "name": "first_before",
+      "type": "number",
+      "description": "First value before adoption"
+    },
+    {
+      "name": "last_before",
+      "type": "number",
+      "description": "Last value before adoption"
+    },
+    {
+      "name": "mean_after",
+      "type": "number",
+      "description": "Mean after adoption"
+    },
+    {
+      "name": "median_after",
+      "type": "number",
+      "description": "Median after adoption"
+    },
+    {
+      "name": "first_after",
+      "type": "number",
+      "description": "First value after adoption"
+    },
+    {
+      "name": "last_after",
+      "type": "number",
+      "description": "Last value after adoption"
+    },
+    {
+      "name": "delta_median",
+      "type": "number",
+      "description": "`median_after - median_before`"
+    },
+    {
+      "name": "delta_adjacent",
+      "type": "number",
+      "description": "`first_after - last_before` (change around adoption)"
+    },
+    {
+      "name": "direction",
+      "type": "string",
+      "description": "`decreased`, `increased`, `unchanged`; empty if not comparable"
+    },
+    {
+      "name": "comparable",
+      "type": "boolean",
+      "description": "At least one value in each period"
+    },
+    {
+      "name": "flag",
+      "type": "string",
+      "description": "`no_before_period`, `no_after_period`, `adoption_unknown`, or empty"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "description": "Outcome of the genealogy extraction per analyzed version (interim/primary_quarterly/genealogy_runs.csv).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "quarter",
+      "type": "string",
+      "description": "Quarter of the version"
+    },
+    {
+      "name": "version_sha",
+      "type": "string",
+      "description": "Analyzed version"
+    },
+    {
+      "name": "omniccg_match",
+      "type": "boolean",
+      "description": "OmniCCG selected exactly the replica's versions"
+    },
+    {
+      "name": "run_status",
+      "type": "string",
+      "description": "`ok`, `failed`, or `no_clones`"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "description": "Failure reason, else empty"
+    },
+    {
+      "name": "extractor",
+      "type": "string",
+      "description": "`stub` or `omniccg`"
+    },
+    {
+      "name": "omniccg_version",
+      "type": "string",
+      "description": "Git SHA of the OmniCCG source, when known"
+    },
+    {
+      "name": "clone_density",
+      "type": "number",
+      "description": "OmniCCG clone density (%) of the version; empty for the stub"
+    }
+  ]
+}

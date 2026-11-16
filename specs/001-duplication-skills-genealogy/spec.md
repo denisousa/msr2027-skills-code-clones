@@ -37,8 +37,12 @@
   a supported language? → A: Exclude forks, repositories with fewer than 2 merge commits in each
   window (before and after), and repositories with fewer than 100 stars (revised from 1,000).
 - Q: Should commits flagged by the heuristic as duplication-related also be manually validated?
-  → A: Yes, all flagged commits, using the same workflow as RQ1 (two independent reviewers, third
-  reviewer for disagreements).
+  → A: Yes, all flagged commits, using the same workflow as RQ1 (two independent reviewers: a
+  human author and an AI agent; the human's label is final on disagreement).
+- Q: Who validates the candidates? (revised 2026-10-29, replacing the three-reviewer design) →
+  A: Two reviewers: a **human** author and an **agent** (an AI coding agent, Claude, identified
+  by its model id). Both label independently; on disagreement the human's label is final. No
+  third reviewer.
 - Q: Which GitSkills records should the RQ1 heuristic scan? → A: Only files named exactly
   `SKILL.md` with valid front matter (`frontmatter_valid = 1`).
 
@@ -75,27 +79,28 @@ example skills is classified as expected.
 
 ---
 
-### User Story 2 - Manually validate candidates with three reviewers (Priority: P1)
+### User Story 2 - Manually validate candidates with a human and an agent reviewer (Priority: P1)
 
 A researcher generates a validation dataset (the full candidate set or a reproducible sample),
-two reviewers label each item independently, a third reviewer resolves disagreements, and the
-pipeline consolidates the final decision per item.
+two reviewers — a human author and an AI agent — label each item independently, and the
+pipeline consolidates the final decision per item; on disagreement the human's label is final.
 
 **Why this priority**: RQ1 is answered by validated skills, and RQ2 depends on the validated set.
 
 **Independent Test**: Provide reviewer files with known agreements and disagreements and verify
-the consolidated output, the tie-break routing, and the agreement statistic.
+the consolidated output, the human-decision rule for disagreements, and the agreement statistic.
 
 **Acceptance Scenarios**:
 
 1. **Given** a candidate set larger than the configured validation threshold, **When** the
    validation dataset is generated, **Then** a random sample of the configured size is drawn with
    a recorded seed, and re-running with the same seed yields the same sample.
-2. **Given** reviewer 1 and reviewer 2 decisions, **When** they agree, **Then** the final decision
+2. **Given** human and agent decisions, **When** they agree, **Then** the final decision
    equals their decision and is marked "agreement".
-3. **Given** reviewer 1 and reviewer 2 disagree, **When** consolidation runs, **Then** the item is
-   listed for reviewer 3, and once reviewer 3 decides, the final decision is marked "tie-break".
-4. **Given** the three reviewer files, **When** consolidation runs, **Then** each reviewer's
+3. **Given** the human and the agent disagree, **When** consolidation runs, **Then** the final
+   decision is the human's label, marked "human decision", and the item is listed in a
+   disagreements report with both labels and comments.
+4. **Given** the two reviewer files, **When** consolidation runs, **Then** each reviewer's
    decisions remain unchanged in their own files and inter-rater agreement is reported.
 
 ---
@@ -266,16 +271,21 @@ computed as expected.
   reproducible random sample, stratified by heuristic match strength (strong/weak) with
   proportional allocation (recorded seed and sample size); otherwise the full population is
   validated. The sampling parameters MUST be stored with the validation dataset.
-- **FR-008**: Each reviewer's decisions MUST be stored independently, with reviewer identifier,
-  decision, optional comment, and timestamp.
-- **FR-009**: The pipeline MUST identify disagreements between reviewers 1 and 2, produce the
-  list for reviewer 3, and consolidate a final decision with its origin (agreement or tie-break).
-- **FR-010**: The pipeline MUST report inter-rater agreement between reviewers 1 and 2.
+- **FR-008**: Validation MUST be performed by two reviewers: a **human** author and an
+  **agent** (an AI coding agent). Each reviewer's decisions MUST be stored independently, one file per
+  reviewer (the file identifies the reviewer), with decision and optional comment; the agent's
+  model id MUST be recorded with the consolidated results. Neither reviewer may see the other's decisions before finishing their own sheet.
+- **FR-009**: The pipeline MUST identify disagreements between the human and the agent, report
+  them with both labels and comments, and consolidate a final decision with its origin
+  (agreement, or human decision — on disagreement the human's label is final).
+- **FR-010**: The pipeline MUST report inter-rater agreement between the human and the agent.
 - **FR-011**: Reviewers MUST label each item with one of three levels: **primary** (code
   duplication — detecting, avoiding, removing, or refactoring duplicated code — is the skill's
   main purpose), **secondary** (the skill contains an explicit instruction about code duplication,
   e.g., a DRY recommendation, among other topics), or **not relevant** (no explicit instruction
-  about code duplication, or the term refers to non-code duplication such as data records).
+  about code duplication, or the term refers to non-code duplication such as data records). An
+  explicit instruction to reuse existing code instead of writing new or similar code counts as
+  avoiding code duplication (clarified 2026-10-29).
   Primary and secondary skills are both positive for RQ2 and MUST remain distinguishable in all
   downstream datasets.
 
@@ -350,8 +360,8 @@ computed as expected.
   from manual decisions. Commit mining covers all commits (not only merges), and each commit MUST
   record the analyzed merge commit whose interval contains it.
 - **FR-022a**: Every flagged commit MUST be manually validated with the same workflow as skills
-  (FR-008 to FR-010): two independent reviewers, a third reviewer for disagreements, a consolidated
-  final decision with its origin, and inter-rater agreement. Commit decisions are binary
+  (FR-008 to FR-010): two independent reviewers (human and agent), the human's label as final on
+  disagreement, a consolidated final decision with its origin, and inter-rater agreement. Commit decisions are binary
   (duplication-related / not duplication-related) with an optional comment. The heuristic's
   precision MUST be reported from these decisions.
 - **FR-023**: The pipeline MUST link each validated duplication-related commit (final decision
@@ -399,10 +409,10 @@ computed as expected.
   matched fields, selection reason, and heuristic version.
 - **Validation Item**: A candidate selected for review (full set or sample); has sampling
   metadata.
-- **Reviewer Decision**: One reviewer's label for one validation item; has reviewer identifier,
-  decision, comment, and timestamp.
+- **Reviewer Decision**: One reviewer's (human or agent) label for one validation item; has
+  decision and comment; the reviewer is identified by the file.
 - **Final Decision**: Consolidated label per validation item (primary / secondary / not relevant);
-  has origin (agreement/tie-break).
+  has origin (agreement/human decision).
 - **Study Repository**: A repository holding a validated skill (representative or copy); has URL,
   language, clone status, anchor commit, and exclusion status/reason.
 - **Adoption Event**: The commit introducing a relevant skill in a study repository; has SHA,
@@ -431,8 +441,9 @@ computed as expected.
   repository) in progress; restarting completes the stage without redoing finished units.
 - **SC-006**: A failure in one repository leaves the results of all other repositories intact,
   and the failure is listed with its reason.
-- **SC-007**: For both skills and commits, every disagreement between reviewers 1 and 2 is
-  resolved by reviewer 3 before final datasets are produced, and inter-rater agreement is reported.
+- **SC-007**: For both skills and commits, every item has both a human and an agent decision
+  before final datasets are produced; every disagreement is listed and resolved by the human's
+  label, and inter-rater agreement (human vs. agent) is reported.
 - **SC-008**: A replicator following the documentation can reproduce each stage without help from
   the authors.
 - **SC-009**: Swapping the genealogy tool stub for the real tool requires changes only in the
@@ -452,6 +463,18 @@ computed as expected.
   (95% confidence, ±5% margin) over the candidate population; both are configurable.
 - Reviewer decisions use the three-level label of FR-011 with an optional comment; agreement is
   computed on the three levels.
+- The agent reviewer is an AI coding agent (Claude) working in this repository; its labels are
+  recorded with the model id so the validation can be audited and re-run. Because the agent also
+  helped build the heuristic, the human keeps final authority and the human–agent agreement is
+  reported as a threat to validity.
+- The agent reviewer is an AI coding agent (Claude) working in this repository; its labels are
+  recorded with the model id so the validation can be audited and re-run. Because the agent also
+  helped build the heuristic, the human keeps final authority and the human–agent agreement is
+  reported as a threat to validity.
+- The agent reviewer is an AI coding agent (Claude) working in this repository; its labels are
+  recorded with the model id so the validation can be audited and re-run. Because the agent also
+  helped build the heuristic, the human keeps final authority and the human–agent agreement is
+  reported as a threat to validity.
 - Adoption is the first commit that adds the skill file at its path (following renames); if the
   skill's content became duplication-related only in a later commit, that later date is also
   recorded when recoverable.

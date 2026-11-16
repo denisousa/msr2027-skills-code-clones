@@ -1,0 +1,75 @@
+{
+  "description": "One row per repository and quarter; replica of OmniCCG's quarterly selection (interim/primary_quarterly/quarterly_versions.csv).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "quarter",
+      "type": "string",
+      "description": "`2025-Q1` ... `2026-Q3` (UTC, OmniCCG labels)"
+    },
+    {
+      "name": "quarter_start_utc",
+      "type": "string",
+      "description": "First second of the quarter, ISO 8601 with offset"
+    },
+    {
+      "name": "quarter_end_utc",
+      "type": "string",
+      "description": "Last second of the quarter, ISO 8601 with offset"
+    },
+    {
+      "name": "version_sha",
+      "type": "string",
+      "description": "Last commit of the quarter by committer date; else empty"
+    },
+    {
+      "name": "committed_at",
+      "type": "string",
+      "description": "Committer timestamp of `version_sha`, ISO 8601 with offset"
+    },
+    {
+      "name": "authored_at",
+      "type": "string",
+      "description": "Author timestamp of `version_sha`, ISO 8601 with offset"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "`analyzed`, `no_commits` (no commit in the quarter), or `no_version` (before the first commit)"
+    },
+    {
+      "name": "carried_from_quarter",
+      "type": "string",
+      "description": "For `no_commits`: quarter whose version holds the code"
+    },
+    {
+      "name": "entered_later",
+      "type": "boolean",
+      "description": "`version_sha` is not an ancestor of the first-parent commit at the quarter end"
+    },
+    {
+      "name": "seq",
+      "type": "integer",
+      "description": "Position among analyzed versions (OmniCCG order)"
+    },
+    {
+      "name": "period",
+      "type": "string",
+      "description": "`before`, `after`, or `unknown` (adoption unknown)"
+    },
+    {
+      "name": "adoption_committed_at_utc",
+      "type": "string",
+      "description": "Adoption boundary, ISO 8601 with offset"
+    },
+    {
+      "name": "n_commits_in_quarter",
+      "type": "integer",
+      "description": "Commits of the quarter in OmniCCG's eligible range"
+    }
+  ]
+}

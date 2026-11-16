@@ -1,0 +1,40 @@
+{
+  "description": "One reviewer's decisions (interim/validation/<kind>/{human,agent}.csv); hand-edited.",
+  "fields": [
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "Validation item id"
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "description": "GitHub URL of the item"
+    },
+    {
+      "name": "content_path",
+      "type": "string",
+      "description": "File with the full skill text (`content/<item_id>.md`)"
+    },
+    {
+      "name": "matched_terms",
+      "type": "string",
+      "description": "Heuristic term ids that matched, `; `-separated"
+    },
+    {
+      "name": "matched_text",
+      "type": "string",
+      "description": "Exact text each term matched, `; `-separated"
+    },
+    {
+      "name": "decision",
+      "type": "string",
+      "description": "Skills: `primary`, `secondary`, `not_relevant`; commits: `duplication_related`, `not_duplication_related`; empty while pending"
+    },
+    {
+      "name": "comment",
+      "type": "string",
+      "description": "Optional free text"
+    }
+  ]
+}

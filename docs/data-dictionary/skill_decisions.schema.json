@@ -1,0 +1,40 @@
+{
+  "description": "Consolidated skill validation decisions (processed/skill_decisions.csv).",
+  "fields": [
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "Validation item id"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "description": "`skill`"
+    },
+    {
+      "name": "ref",
+      "type": "string",
+      "description": "Content hash"
+    },
+    {
+      "name": "decision_human",
+      "type": "string",
+      "description": "Human reviewer decision"
+    },
+    {
+      "name": "decision_agent",
+      "type": "string",
+      "description": "Agent (AI) reviewer decision"
+    },
+    {
+      "name": "final_decision",
+      "type": "string",
+      "description": "`primary`, `secondary`, or `not_relevant`"
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "description": "`agreement` or `human_decision` (disagreement; the human label is final)"
+    }
+  ]
+}

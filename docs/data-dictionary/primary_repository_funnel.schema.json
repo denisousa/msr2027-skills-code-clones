@@ -1,0 +1,25 @@
+{
+  "description": "Counts of script 16 (interim/primary_quarterly/repository_funnel.csv).",
+  "fields": [
+    {
+      "name": "step",
+      "type": "string",
+      "description": "`primary_repositories`, `eligible`, or `excluded`"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "description": "Exclusion reason for `excluded`, else empty"
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "description": "GitHub language, empty for totals or unknown language"
+    },
+    {
+      "name": "n_repositories",
+      "type": "integer",
+      "description": "Number of repositories"
+    }
+  ]
+}

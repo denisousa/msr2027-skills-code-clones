@@ -1,0 +1,50 @@
+{
+  "description": "Items selected for manual validation (interim/validation/<kind>/items.csv).",
+  "fields": [
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "Stable id: `skill-<content_sha[:12]>` or `commit-<repo_slug>-<sha[:12]>`"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "description": "`skill` or `commit`"
+    },
+    {
+      "name": "ref",
+      "type": "string",
+      "description": "Content hash (skills) or `<repo>@<sha>` (commits)"
+    },
+    {
+      "name": "stratum",
+      "type": "string",
+      "description": "Sampling stratum (heuristic strength)"
+    },
+    {
+      "name": "sampled",
+      "type": "boolean",
+      "description": "True when a sample was drawn instead of the full population"
+    },
+    {
+      "name": "sample_seed",
+      "type": "integer",
+      "description": "Random seed used for sampling"
+    },
+    {
+      "name": "sample_size",
+      "type": "integer",
+      "description": "Number of items in the validation set"
+    },
+    {
+      "name": "population_size",
+      "type": "integer",
+      "description": "Number of candidates before sampling"
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "description": "GitHub URL of the item"
+    }
+  ]
+}

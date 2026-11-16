@@ -1,0 +1,60 @@
+{
+  "description": "Introduction of each primary skill path (interim/primary_quarterly/skill_introductions.csv).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "skill_id",
+      "type": "string",
+      "description": "`<repo>:<path>`"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "description": "Skill path at GitSkills collection time"
+    },
+    {
+      "name": "intro_sha",
+      "type": "string",
+      "description": "First commit adding the file (following renames)"
+    },
+    {
+      "name": "intro_authored_at",
+      "type": "string",
+      "description": "Author timestamp, ISO 8601 with offset"
+    },
+    {
+      "name": "intro_committed_at",
+      "type": "string",
+      "description": "Committer timestamp, ISO 8601 with offset"
+    },
+    {
+      "name": "intro_quarter",
+      "type": "string",
+      "description": "Quarter of the committer date in UTC, e.g. `2025-Q3`"
+    },
+    {
+      "name": "removed_sha",
+      "type": "string",
+      "description": "Deletion commit after the introduction, if any"
+    },
+    {
+      "name": "removed_at",
+      "type": "string",
+      "description": "Committer timestamp of the deletion, ISO 8601 with offset"
+    },
+    {
+      "name": "readded",
+      "type": "boolean",
+      "description": "The file was added more than once"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "`recovered`, `not_in_history`, or `after_window`"
+    }
+  ]
+}

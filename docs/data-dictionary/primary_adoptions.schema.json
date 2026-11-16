@@ -1,0 +1,50 @@
+{
+  "description": "Adoption (earliest primary-skill introduction) per repository (interim/primary_quarterly/adoptions.csv).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "adoption_sha",
+      "type": "string",
+      "description": "Commit of the earliest primary-skill introduction"
+    },
+    {
+      "name": "adoption_committed_at",
+      "type": "string",
+      "description": "Committer timestamp, ISO 8601 with offset"
+    },
+    {
+      "name": "adoption_committed_at_utc",
+      "type": "string",
+      "description": "Same instant in UTC: the before/after boundary"
+    },
+    {
+      "name": "adoption_quarter",
+      "type": "string",
+      "description": "Quarter of the adoption, e.g. `2025-Q3`"
+    },
+    {
+      "name": "adoption_skill_id",
+      "type": "string",
+      "description": "Skill whose introduction is the adoption"
+    },
+    {
+      "name": "n_primary_skills",
+      "type": "integer",
+      "description": "Primary skills in the repository"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "`recovered`, `adoption_unknown`, `before_window`, or `after_window`"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "description": "Why the adoption is unknown, else empty"
+    }
+  ]
+}

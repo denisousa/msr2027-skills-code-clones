@@ -1,0 +1,120 @@
+{
+  "description": "Final dataset: one row per repository and quarter (processed/primary_quarterly/quarterly_clone_dataset.csv).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "description": "GitHub language"
+    },
+    {
+      "name": "stars",
+      "type": "integer",
+      "description": "GitSkills `repos.stars`"
+    },
+    {
+      "name": "quarter",
+      "type": "string",
+      "description": "Quarter, e.g. `2025-Q3`"
+    },
+    {
+      "name": "quarter_end_utc",
+      "type": "string",
+      "description": "Last second of the quarter, ISO 8601 with offset"
+    },
+    {
+      "name": "version_sha",
+      "type": "string",
+      "description": "Analyzed version; empty when `status` explains its absence"
+    },
+    {
+      "name": "committed_at",
+      "type": "string",
+      "description": "Committer timestamp of the version"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "`analyzed`, `no_commits`, `no_version`, `failed`, or `no_clones`"
+    },
+    {
+      "name": "carried_from_quarter",
+      "type": "string",
+      "description": "For `no_commits`: quarter whose version holds the code"
+    },
+    {
+      "name": "carried_forward",
+      "type": "boolean",
+      "description": "Metrics copied from `carried_from_quarter`"
+    },
+    {
+      "name": "entered_later",
+      "type": "boolean",
+      "description": "Version came from a branch merged after the quarter"
+    },
+    {
+      "name": "n_commits_in_quarter",
+      "type": "integer",
+      "description": "Commits of the quarter"
+    },
+    {
+      "name": "period",
+      "type": "string",
+      "description": "`before`, `after`, or `unknown`"
+    },
+    {
+      "name": "adoption_sha",
+      "type": "string",
+      "description": "Adoption commit"
+    },
+    {
+      "name": "adoption_committed_at_utc",
+      "type": "string",
+      "description": "Adoption boundary"
+    },
+    {
+      "name": "n_clone_classes",
+      "type": "integer",
+      "description": "Clone classes present"
+    },
+    {
+      "name": "n_fragments",
+      "type": "integer",
+      "description": "Clone fragments"
+    },
+    {
+      "name": "cloned_loc",
+      "type": "integer",
+      "description": "Lines covered by at least one fragment"
+    },
+    {
+      "name": "total_loc",
+      "type": "integer",
+      "description": "Lines of analyzed files"
+    },
+    {
+      "name": "clone_ratio",
+      "type": "number",
+      "description": "`cloned_loc / total_loc`"
+    },
+    {
+      "name": "clone_density",
+      "type": "number",
+      "description": "OmniCCG clone density (%)"
+    },
+    {
+      "name": "genealogies_born",
+      "type": "integer",
+      "description": "Genealogies born at this version"
+    },
+    {
+      "name": "genealogies_dead",
+      "type": "integer",
+      "description": "Lineages that disappeared at this version"
+    }
+  ]
+}

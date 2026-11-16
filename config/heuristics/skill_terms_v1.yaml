@@ -1,0 +1,51 @@
+# Skill heuristic v1: terms indicating that a SKILL.md addresses code duplication.
+# Patterns are Python regular expressions, case-insensitive unless case_sensitive: true.
+# strength: strong = explicit code-duplication vocabulary; weak = ambiguous or generic wording.
+# noncode_flags never filter candidates; they only annotate likely non-code senses for reviewers.
+version: skill_terms_v1
+snippet_chars: 80
+
+terms:
+  - id: code_duplication
+    pattern: 'code[\s-]+duplication'
+    strength: strong
+  - id: duplicated_code
+    pattern: 'duplicated[\s-]+code'
+    strength: strong
+  - id: duplicate_code
+    pattern: 'duplicate[\s-]+code'
+    strength: strong
+  - id: code_clone
+    pattern: 'code[\s-]+clones?\b'
+    strength: strong
+  - id: clone_detection
+    pattern: 'clone[\s-]+detect'
+    strength: strong
+  - id: repeated_code
+    pattern: 'repeated[\s-]+code'
+    strength: strong
+  - id: dont_repeat_yourself
+    pattern: "don['’]?t\\s+repeat\\s+yourself"
+    strength: strong
+  - id: remove_duplication
+    pattern: 'remov\w*\s+(?:\w+\s+){0,2}duplicat\w*'
+    strength: weak
+  - id: reduce_duplication
+    pattern: 'reduc\w*\s+(?:\w+\s+){0,2}duplicat\w*'
+    strength: weak
+  - id: eliminate_duplication
+    pattern: 'eliminat\w*\s+(?:\w+\s+){0,2}duplicat\w*'
+    strength: weak
+  - id: refactor_dup_or_repeated
+    pattern: 'refactor\w*.{0,60}?\b(?:duplicat|repeat)\w*'
+    strength: weak
+  - id: dry_acronym
+    pattern: '\bDRY\b'
+    case_sensitive: true
+    strength: weak
+
+noncode_flags:
+  - id: data_dedup_context
+    pattern: 'duplicat\w*\s+(?:rows?|records?|entries|entry|data|requests?|items?|keys?|messages?|events?|files?|images?|emails?|users?)\b'
+  - id: dry_run_context
+    pattern: '\bdry[\s-]?run'

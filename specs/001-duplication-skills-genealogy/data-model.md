@@ -18,8 +18,8 @@ documentation is generated as Frictionless Table Schemas in `docs/data-dictionar
 |---|---|---|---|
 | 1 | `1_extract_population.py` | `interim/population.csv`, `interim/population_exclusions.csv` | Skill |
 | 2 | `2_apply_skill_heuristic.py` | `interim/skill_candidates.jsonl` | Candidate Skill |
-| 3 | `3_build_skill_validation.py` | `interim/validation/skills/items.csv`, `reviewer_1.csv`, `reviewer_2.csv` | Validation Item |
-| 4 | `4_consolidate_skill_validation.py` | `reviewer_3.csv` (disagreements), `processed/skill_decisions.csv`, `agreement.json` | Reviewer / Final Decision |
+| 3 | `3_build_skill_validation.py` | `interim/validation/skills/items.csv`, `human.csv`, `agent.csv` | Validation Item |
+| 4 | `4_consolidate_skill_validation.py` | `disagreements.csv`, `processed/skill_decisions.csv`, `agreement.json` | Reviewer / Final Decision |
 | 5 | `5_select_repositories.py` | `interim/study_repositories.csv` | Study Repository |
 | 6 | `6_clone_repositories.py` | `raw/repos/<repo_slug>/`, `interim/clones.csv` | Study Repository (clone fields) |
 | 7 | `7_detect_adoption.py` | `interim/adoptions.csv` | Adoption Event |
@@ -75,17 +75,20 @@ Shared structure for skills and commits (`kind` = `skill` | `commit`).
 **Validation Item** (`items.csv`): `item_id`, `kind`, `ref` (content_sha or repo+commit SHA),
 `stratum`, `sampled` (bool), `sample_seed`, `sample_size`, `population_size`.
 
-**Reviewer Decision** (`reviewer_<n>.csv`, one file per reviewer, never overwritten by scripts
-once a decision is filled): `item_id`, `reviewer_id`, `decision`, `comment`, `decided_at`.
+**Reviewer Decision** (`human.csv` and `agent.csv`, one file per reviewer, never overwritten by
+scripts once a decision is filled): `item_id`, `link`, `content_path`, `matched_terms`, `matched_text`, `decision`, `comment`. The file
+name identifies the reviewer; the agent's model id is `validation.agent_model` in the config and
+is recorded in `agreement.json` and the provenance sidecar.
 
 - Skill decisions: `primary` | `secondary` | `not_relevant`.
 - Commit decisions: `duplication_related` | `not_duplication_related`.
 
-**Final Decision**: `item_id`, `kind`, `decision_r1`, `decision_r2`, `decision_r3`,
-`final_decision`, `origin` (`agreement` | `tie_break` | `pending`).
+**Final Decision**: `item_id`, `kind`, `ref`, `decision_human`, `decision_agent`,
+`final_decision` (= `decision_human`), `origin` (`agreement` | `human_decision`).
 
-State transitions: `pending_r1_r2` → (`agreement` | `pending_r3`) → `tie_break`. Final datasets
-are blocked while any item is `pending` (SC-007).
+State transitions: `pending` (either sheet incomplete) → (`agreement` | `human_decision`). Final
+datasets are blocked while any item is pending (SC-007). Disagreements are also written to
+`disagreements.csv` with both labels and comments.
 
 ## Study Repository
 

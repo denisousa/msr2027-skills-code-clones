@@ -31,8 +31,8 @@ Secrets (`GITHUB_TOKEN`) come only from the environment or an untracked `.env`.
 |---|---|---|---|
 | `1_extract_population.py` | DB | `interim/population*.csv` | `--batch-size` |
 | `2_apply_skill_heuristic.py` | DB, population | `interim/skill_candidates.jsonl` | `--heuristic PATH` |
-| `3_build_skill_validation.py` | candidates | `interim/validation/skills/{items,reviewer_1,reviewer_2}.csv` | `--seed`, `--max-population`, `--sample-size` |
-| `4_consolidate_skill_validation.py` | reviewer files | `reviewer_3.csv`, `processed/skill_decisions.csv`, `agreement.json` | — |
+| `3_build_skill_validation.py` | candidates | `interim/validation/skills/{items,human,agent}.csv` | `--seed`, `--max-population`, `--sample-size` |
+| `4_consolidate_skill_validation.py` | `human.csv`, `agent.csv` | `disagreements.csv`, `processed/skill_decisions.csv`, `agreement.json` | — |
 | `5_select_repositories.py` | decisions, DB | `interim/study_repositories.csv` | — |
 | `6_clone_repositories.py` | study repos | `raw/repos/`, `interim/clones.csv` | `--workers` |
 | `7_detect_adoption.py` | clones | `interim/adoptions.csv` | — |
@@ -40,11 +40,11 @@ Secrets (`GITHUB_TOKEN`) come only from the environment or an untracked `.env`.
 | `9_finalize_rq2_repositories.py` | adoptions, versions | `interim/rq2_repositories.csv` | — |
 | `10_extract_genealogies.py` | rq2 repos, versions | `interim/genealogies/*.csv` | `--extractor {stub,omniccg}` |
 | `11_flag_commits.py` | commits | `interim/flagged_commits.jsonl`, `interim/validation/commits/*.csv` | `--heuristic PATH` |
-| `12_consolidate_commit_validation.py` | reviewer files | `processed/commit_decisions.csv`, `agreement.json` | — |
+| `12_consolidate_commit_validation.py` | `human.csv`, `agent.csv` | `processed/commit_decisions.csv`, `agreement.json` | — |
 | `13_link_commits_genealogies.py` | decisions, genealogies, commits | `processed/commit_genealogy_links.csv` | — |
 | `14_compare_periods.py` | genealogies, adoptions, links | `processed/period_metrics.csv` | `--window-days` |
 | `15_build_final_datasets.py` | all processed | `processed/rq1_*`, `processed/rq2_*` | — |
 
-Reviewer-dependent scripts (4, 12) are idempotent: run after R1/R2 fill their sheets to produce
-the R3 sheet; run again after R3 to produce final decisions. They refuse to emit final datasets
-while any item is pending.
+Reviewer-dependent scripts (4, 12) are idempotent: run after the human and the agent fill their
+sheets to produce final decisions (the human's label is final on disagreement) and
+`disagreements.csv`. They refuse to emit final datasets while any item is pending.

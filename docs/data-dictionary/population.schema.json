@@ -1,0 +1,65 @@
+{
+  "description": "Every GitSkills artifact row with its RQ1 population status (interim/population.csv).",
+  "fields": [
+    {
+      "name": "artifact_rowid",
+      "type": "integer",
+      "description": "SQLite rowid of the row in GitSkills `artifacts`"
+    },
+    {
+      "name": "skill_id",
+      "type": "string",
+      "description": "`<repo_full_name>:<path>`"
+    },
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "description": "Path of the file inside the repository"
+    },
+    {
+      "name": "content_sha",
+      "type": "string",
+      "description": "GitSkills `file_sha`; identical for byte-identical copies"
+    },
+    {
+      "name": "filename",
+      "type": "string",
+      "description": "Exact basename as found on GitHub"
+    },
+    {
+      "name": "location_class",
+      "type": "string",
+      "description": "GitSkills location class"
+    },
+    {
+      "name": "is_representative",
+      "type": "boolean",
+      "description": "GitSkills `dedup_primary`: enriched representative"
+    },
+    {
+      "name": "in_population",
+      "type": "boolean",
+      "description": "Representative named exactly `SKILL.md` with valid front matter and content (FR-003)"
+    },
+    {
+      "name": "exclusion_reason",
+      "type": "string",
+      "description": "`not_exact_skill_md`, `invalid_frontmatter`, `no_content`, or empty (in population or non-representative copy)"
+    },
+    {
+      "name": "commit_sha",
+      "type": "string",
+      "description": "Commit SHA of the skill; empty because GitSkills stores no SHAs"
+    },
+    {
+      "name": "sha_status",
+      "type": "string",
+      "description": "`gitskills_no_sha` (Constitution II) or `enriched_from_git`"
+    }
+  ]
+}
