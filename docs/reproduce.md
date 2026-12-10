@@ -95,7 +95,7 @@ Prerequisite: the outputs of stage 8 (`kept_skills.csv`, `curation_reasons.csv`,
 - The coder sheets, consensus sheets and the codebook are edited by hand: an existing file is kept unless
   `--rebuild` is given.
 
-## Feature 004 — selection of the before/after projects (stages 10–12)
+## Feature 004 — selection of the before/after projects (stages 10–12b)
 
 Prerequisites: stage 8's `data/processed/curation/` (kept list and decisions), stage 7's
 `data/processed/rq1_labels.csv`, the GitSkills database, and network access to GitHub (a
@@ -108,6 +108,7 @@ window, and the top 10 by stars.
 | `10_list_primary_projects.py` | `data/interim/before_after/candidates.csv` (status `listed`), `pinned/` (inputs with SHA-256) | seconds |
 | `11_clone_projects.py` | clones in `paths.repos_dir` (shared with 002), `clone_log.csv`, `failures.csv` | minutes; resumable |
 | `12_select_projects.py` | `adoption.csv`, `candidates.csv` (rules, status, rank), `selection_summary.json` | minutes |
+| `12b_list_window_commits.py` | `window_commits.csv`, `commits/<owner>__<name>.txt` (OmniCCG `--commits` lists) | seconds |
 
 - Stage 10 lists the projects holding a `SKILL.md` copy of a kept skill; copies of a skill
   excluded only as a near-duplicate join through its representative.
@@ -116,6 +117,12 @@ window, and the top 10 by stars.
   and commit counts, then applies the rules in order: reachable, not a fork, has source, language
   supported by MeClonDe, adoption known, lifetime, at least one full interval, activity. The
   summary reports the counts per reason and the shortfall below 10; no rule is relaxed.
+- Stage 10 applies the main-language corrections of `config/before_after/language_overrides.csv`.
+- Stage 12b lists every commit OmniCCG analyzes in the selected projects' windows (merges
+  included); OmniCCG reads the lists with `--commits` (OmniCCG spec 017).
+- The outputs of stages 10–12b are committed (see `data/README.md`), so the experiment continues
+  without the GitSkills database: clone the selected projects with
+  `11_clone_projects.py --rebuild --only <owner/name>` and go on from stage 14.
 
 ## Separate experiments
 
