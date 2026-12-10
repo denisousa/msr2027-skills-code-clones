@@ -68,3 +68,50 @@ def test_primary_quarterly_schema_exists(dataset):
 
 def test_adoption_summary_documented():
     assert (ROOT / DICTIONARY_DIR / "adoption_summary.md").exists()
+
+
+AGENT_LABELING_DATASETS = [
+    "agent_error_items",
+    "agent_labels",
+    "agent_attempts",
+    "agent_ledger",
+    "rq1_labels",
+    "rq1_counts",
+    "primary_ranking",
+]
+
+
+@pytest.mark.parametrize("dataset", AGENT_LABELING_DATASETS)
+def test_agent_labeling_schema_exists(dataset):
+    assert dataset in DATASETS
+    assert (ROOT / DICTIONARY_DIR / f"{dataset}.schema.json").exists()
+
+
+@pytest.mark.parametrize("doc", ["agent_error.md", "run_manifest.md"])
+def test_agent_labeling_json_documented(doc):
+    assert (ROOT / DICTIONARY_DIR / doc).exists()
+
+
+CURATION_DATASETS = [
+    "manual_exclusions",
+    "curation_decisions",
+    "curation_reasons",
+    "similarity_pairs",
+    "near_duplicate_groups",
+    "kept_skills",
+]
+
+
+@pytest.mark.parametrize("dataset", CURATION_DATASETS)
+def test_curation_schema_exists(dataset):
+    assert dataset in DATASETS
+    assert (ROOT / DICTIONARY_DIR / f"{dataset}.schema.json").exists()
+
+
+def test_curation_summary_documented():
+    assert (ROOT / DICTIONARY_DIR / "curation_summary.md").exists()
+
+
+def test_manual_exclusions_file_matches_schema():
+    schema = ROOT / DICTIONARY_DIR / "manual_exclusions.schema.json"
+    assert validate_dataset(ROOT / "config" / "curation" / "manual_exclusions.csv", schema) == []

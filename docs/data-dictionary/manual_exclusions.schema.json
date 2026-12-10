@@ -1,0 +1,25 @@
+{
+  "description": "Researcher's manual exclusions of primary skills (config/curation/manual_exclusions.csv); hand-edited, one row per skill and reason.",
+  "fields": [
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "`skill-<content_sha[:12]>`; must exist in `_index.csv`"
+    },
+    {
+      "name": "n",
+      "type": "integer",
+      "description": "Number of the skill in `all_62_primary/_index.csv`; must match"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "description": "`too_short`, `empty_sections`, or `non_english`"
+    },
+    {
+      "name": "comment",
+      "type": "string",
+      "description": "Researcher's evidence for the exclusion"
+    }
+  ]
+}

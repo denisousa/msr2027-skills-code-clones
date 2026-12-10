@@ -1,0 +1,85 @@
+{
+  "description": "Per-batch progress and cost of the labeling runs (interim/agent_labels/ledger.csv).",
+  "fields": [
+    {
+      "name": "run_id",
+      "type": "string",
+      "description": "Run identifier (start timestamp)"
+    },
+    {
+      "name": "batch",
+      "type": "integer",
+      "description": "Batch number within the run"
+    },
+    {
+      "name": "started_at",
+      "type": "string",
+      "description": "ISO 8601 with offset"
+    },
+    {
+      "name": "finished_at",
+      "type": "string",
+      "description": "ISO 8601 with offset"
+    },
+    {
+      "name": "items_sent",
+      "type": "integer",
+      "description": "Items sent in the batch"
+    },
+    {
+      "name": "ok",
+      "type": "integer",
+      "description": "Valid labels"
+    },
+    {
+      "name": "invalid",
+      "type": "integer",
+      "description": "Invalid responses"
+    },
+    {
+      "name": "failed",
+      "type": "integer",
+      "description": "Failed calls"
+    },
+    {
+      "name": "batch_cost_usd",
+      "type": "number",
+      "description": "Cost of the batch"
+    },
+    {
+      "name": "cumulative_cost_usd",
+      "type": "number",
+      "description": "Cost of all runs so far"
+    },
+    {
+      "name": "done_total",
+      "type": "integer",
+      "description": "Items with a valid label"
+    },
+    {
+      "name": "pending_total",
+      "type": "integer",
+      "description": "Items still to label"
+    },
+    {
+      "name": "mean_cost_per_item",
+      "type": "number",
+      "description": "Mean cost per call so far"
+    },
+    {
+      "name": "projected_total_usd",
+      "type": "number",
+      "description": "Cumulative + pending x mean"
+    },
+    {
+      "name": "budget_usd",
+      "type": "number",
+      "description": "Approved budget"
+    },
+    {
+      "name": "stop_reason",
+      "type": "string",
+      "description": "`completed`, `budget`, `interrupted`, `usage_limit`, or empty"
+    }
+  ]
+}

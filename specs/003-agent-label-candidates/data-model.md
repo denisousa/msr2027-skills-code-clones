@@ -1,4 +1,4 @@
-# Data Model: Agent Labeling of All Remaining Skill Candidates
+# Data Model: Agent Labeling of the Remaining Skill Candidates
 
 Paths relative to `data/`; `al/` = `interim/agent_labels/`. Every dataset has a `.meta.json`
 provenance sidecar and a schema in `docs/data-dictionary/`. Timestamps ISO 8601 with offset.
@@ -47,14 +47,15 @@ provenance sidecar and a schema in `docs/data-dictionary/`. Timestamps ISO 8601 
 
 ## Attempt (`al/attempts.csv`, append-only)
 
-`item_id`, `attempt`, `status` (`ok`, `invalid`, `failed`), `reason`, `cost_usd`, tokens,
-`duration_ms`, `finished_at`.
+`item_id`, `attempt`, `status` (`ok`, `invalid`, `failed`, `usage_limit`: refused by the
+subscription quota, not counted toward `max_attempts`), `reason`, `cost_usd`, tokens,
+`duration_ms`, `prompt_sha256`, `finished_at`.
 
 ## Run Ledger (`al/ledger.csv`, append-only, one row per batch)
 
 `run_id`, `batch`, `started_at`, `finished_at`, `items_sent`, `ok`, `invalid`, `failed`,
 `batch_cost_usd`, `cumulative_cost_usd`, `done_total`, `pending_total`, `mean_cost_per_item`,
-`projected_total_usd`, `budget_usd`, `stop_reason` (`completed`, `budget`, `interrupted`, empty).
+`projected_total_usd`, `budget_usd`, `stop_reason` (`completed`, `budget`, `interrupted`, `usage_limit`, empty).
 
 ## Final Candidate Label (`processed/rq1_labels.csv`, 31,502 rows)
 
@@ -63,7 +64,7 @@ provenance sidecar and a schema in `docs/data-dictionary/`. Timestamps ISO 8601 
 | content_sha, item_id, skill_id | string | representative skill id from candidates |
 | stratum | string | `strong` / `weak` |
 | final_label | enum | `primary`, `secondary`, `not_relevant`; empty for `unlabeled` |
-| origin | enum | `validated` (380), `agent_only`, `unlabeled` |
+| origin | enum | `validated` (380), `agent_only`, `manual` (`interim/manual_labels.csv`), `unlabeled` (pending or failed) |
 | agent_label | enum | agent's label (validation `agent.csv` or this run) |
 | comment | string | agent comment (`agent_only`) or final comment (`validated`) |
 | unlabeled_reason | string | for `unlabeled`: `last_reason` from `al/labels.csv` (e.g. `invalid: unknown decision`), else empty |

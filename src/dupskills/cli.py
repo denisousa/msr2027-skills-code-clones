@@ -71,4 +71,4 @@ def run_stage(
         c["failed"],
         time.monotonic() - start,
     )
-    sys.exit(EXIT_PARTIAL if c["failed"] else EXIT_OK)
+    sys.exit(EXIT_PARTIAL if c["failed"] or c["stopped"] else EXIT_OK)

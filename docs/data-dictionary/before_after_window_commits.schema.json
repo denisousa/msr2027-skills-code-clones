@@ -1,0 +1,60 @@
+{
+  "description": "Every commit OmniCCG analyzes in the windows of each selected project (interim/before_after/window_commits.csv, stage 12b); the same commits are in `commits/<owner>__<name>.txt`, the OmniCCG `--commits` lists.",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "history_index",
+      "type": "integer",
+      "description": "Position in OmniCCG's order, oldest first, from 0"
+    },
+    {
+      "name": "window",
+      "type": "string",
+      "description": "`before` (ahead of the adoption commit) or `after`"
+    },
+    {
+      "name": "point_index",
+      "type": "integer",
+      "description": "Commits from adoption: -k..-1 before (baseline -1), 0 = adoption"
+    },
+    {
+      "name": "sha",
+      "type": "string",
+      "description": "Full commit hash"
+    },
+    {
+      "name": "committed_at",
+      "type": "string",
+      "description": "Committer time, UTC (ISO 8601)"
+    },
+    {
+      "name": "authored_at",
+      "type": "string",
+      "description": "Author time, UTC (ISO 8601)"
+    },
+    {
+      "name": "is_merge",
+      "type": "boolean",
+      "description": "More than one parent"
+    },
+    {
+      "name": "is_adoption",
+      "type": "boolean",
+      "description": "The adoption commit (point 0)"
+    },
+    {
+      "name": "is_baseline",
+      "type": "boolean",
+      "description": "Last commit before adoption (point -1)"
+    },
+    {
+      "name": "summary",
+      "type": "string",
+      "description": "First line of the commit message"
+    }
+  ]
+}

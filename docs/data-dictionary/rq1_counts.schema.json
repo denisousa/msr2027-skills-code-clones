@@ -1,0 +1,70 @@
+{
+  "description": "Counts per label x origin x stratum with corrected estimates (processed/rq1_counts.csv).",
+  "fields": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "`primary`, `secondary`, or `not_relevant`"
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "description": "`validated`, `agent_only`, `manual`, or `all`"
+    },
+    {
+      "name": "stratum",
+      "type": "string",
+      "description": "`strong`, `weak`, or `all`"
+    },
+    {
+      "name": "n_contents",
+      "type": "integer",
+      "description": "Distinct contents"
+    },
+    {
+      "name": "n_skill_copies",
+      "type": "integer",
+      "description": "`SKILL.md` copies"
+    },
+    {
+      "name": "n_repos",
+      "type": "integer",
+      "description": "Distinct repositories"
+    },
+    {
+      "name": "corrected_n_contents",
+      "type": "number",
+      "description": "Count corrected for agent misclassification (origin `all`)"
+    },
+    {
+      "name": "ci95_low",
+      "type": "number",
+      "description": "Bootstrap 95% lower bound of the corrected count"
+    },
+    {
+      "name": "ci95_high",
+      "type": "number",
+      "description": "Bootstrap 95% upper bound of the corrected count"
+    },
+    {
+      "name": "agent_precision",
+      "type": "number",
+      "description": "Agent precision for this label and stratum (validated sample)"
+    },
+    {
+      "name": "agent_precision_ci95_low",
+      "type": "number",
+      "description": "Wilson 95% lower bound"
+    },
+    {
+      "name": "agent_precision_ci95_high",
+      "type": "number",
+      "description": "Wilson 95% upper bound"
+    },
+    {
+      "name": "agent_recall",
+      "type": "number",
+      "description": "Agent recall for this label and stratum"
+    }
+  ]
+}

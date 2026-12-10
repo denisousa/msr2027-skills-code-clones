@@ -1,4 +1,4 @@
-# Implementation Plan: Agent Labeling of All Remaining Skill Candidates
+# Implementation Plan: Agent Labeling of the Remaining Skill Candidates
 
 **Branch**: `003-agent-label-candidates` | **Date**: 2026-11-16 | **Spec**: [spec.md](spec.md)
 
@@ -9,10 +9,11 @@
 Label the 31,122 heuristic candidates outside the 380-item validated sample with the agent
 reviewer of feature 001 in identical conditions (same model, prompt `skill_labeling_v1`, fresh
 tool-less `claude -p` session per item), tracking tokens and cost per item under a US$ 1,800
-budget. Estimate the agent's error on the validated sample, then build the final RQ1 dataset
-(31,502 candidates with label and origin `validated`/`agent_only`), counts per stratum with
-misclassification-corrected estimates, and a ranking of `primary` skills by repository stars for
-feature 004. Three new main-pipeline scripts (5–7) reuse feature 001's agent reviewer code.
+budget, optionally up to a cap (FR-001a). Estimate the agent's error on the validated sample, then
+build the final RQ1 dataset (31,502 candidates with label and origin `validated`, `agent_only`,
+`manual`, or `unlabeled`), counts per stratum with misclassification-corrected estimates, and a
+ranking of `primary` skills by repository stars for the later analyses. Part 1 (2026-11-23)
+labeled 10% of the scope in `item_id` order. Three new main-pipeline scripts (5–7) reuse feature 001's agent reviewer code.
 
 ## Technical Context
 
@@ -30,12 +31,14 @@ usage/cost) and the GitSkills fixture DB; ruff.
 
 **Project Type**: Research data pipeline (numbered CLI scripts + `dupskills` package).
 
-**Performance Goals**: Full run in ~4–5 h with 8 parallel sessions (median 2.6 s per call).
+**Performance Goals**: Whole scope in ~4–5 h with 8 parallel sessions (median 2.6 s per call); Part 1
+ran in 1% slices (`--limit 311`).
 
 **Constraints**: Same labeling conditions as the validation (prompt parity, manifest guard);
 budget US$ 1,800 enforced per batch; resumable with per-item isolation; never edit 001 outputs.
 
-**Scale/Scope**: 31,122 agent calls; 405 M characters of skill text; outputs for 31,502 contents.
+**Scale/Scope**: up to 31,122 agent calls (Part 1: 3,113); 405 M characters of skill text in scope;
+outputs for 31,502 contents.
 
 ## Constitution Check
 

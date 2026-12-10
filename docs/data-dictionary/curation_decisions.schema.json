@@ -1,0 +1,105 @@
+{
+  "description": "Curation decision of every primary skill (processed/curation/curation_decisions.csv).",
+  "fields": [
+    {
+      "name": "n",
+      "type": "integer",
+      "description": "Number of the skill in `all_62_primary/_index.csv`"
+    },
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "`skill-<content_sha[:12]>`"
+    },
+    {
+      "name": "skill",
+      "type": "string",
+      "description": "Skill name taken from the file name"
+    },
+    {
+      "name": "repo",
+      "type": "string",
+      "description": "GitHub `owner/name` of the top repository"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "description": "Path of the SKILL.md inside the repository"
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "description": "GitHub URL of the skill file"
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "description": "`validated`, `agent_only`, or `manual`"
+    },
+    {
+      "name": "commit_sha",
+      "type": "string",
+      "description": "Commit SHA of the skill; empty because GitSkills stores no SHAs"
+    },
+    {
+      "name": "sha_status",
+      "type": "string",
+      "description": "`gitskills_no_sha` (Constitution II) or `enriched_from_git`"
+    },
+    {
+      "name": "stars",
+      "type": "integer",
+      "description": "Stars of the top repository"
+    },
+    {
+      "name": "body_chars",
+      "type": "integer",
+      "description": "Characters of the body (no frontmatter, stripped)"
+    },
+    {
+      "name": "links",
+      "type": "integer",
+      "description": "Inline Markdown links `[text](target)` in the body"
+    },
+    {
+      "name": "decision",
+      "type": "string",
+      "description": "`kept` or `excluded`"
+    },
+    {
+      "name": "reasons",
+      "type": "string",
+      "description": "`;`-joined reasons, sorted; empty when kept"
+    },
+    {
+      "name": "reason_sources",
+      "type": "string",
+      "description": "`;`-joined `manual`/`similarity`, aligned with reasons"
+    },
+    {
+      "name": "comment",
+      "type": "string",
+      "description": "`;`-joined comments of the reasons"
+    },
+    {
+      "name": "group_id",
+      "type": "string",
+      "description": "Near-duplicate group (`g01`, ...); empty if none"
+    },
+    {
+      "name": "representative_item_id",
+      "type": "string",
+      "description": "Kept representative of a `near_duplicate`; empty otherwise"
+    },
+    {
+      "name": "max_similarity",
+      "type": "number",
+      "description": "Highest word-set Jaccard to any other skill"
+    },
+    {
+      "name": "max_similarity_item_id",
+      "type": "string",
+      "description": "Skill with that similarity"
+    }
+  ]
+}

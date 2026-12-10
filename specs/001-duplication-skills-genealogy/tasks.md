@@ -5,6 +5,8 @@ description: "Task list for the duplication-related agent skills and clone genea
 
 # Tasks: Duplication-Related Agent Skills and Clone Genealogy
 
+> 2026-11-16: RQ2 scripts planned as 5–15 will be renumbered from 8 (feature 003 uses 5–7).
+
 **Input**: Design documents from `/specs/001-duplication-skills-genealogy/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md

@@ -1,4 +1,4 @@
-# Research: Agent Labeling of All Remaining Skill Candidates
+# Research: Agent Labeling of the Remaining Skill Candidates
 
 Decisions for feature 003. References to feature 001 decisions are written `001/Rn`.
 
@@ -18,6 +18,10 @@ Decisions for feature 003. References to feature 001 decisions are written `001/
   scripts 1–4 are read (Constitution XI). When `validation/skills/agent_prompts/<id>.md` (the
   prompts actually sent, written by the `agent_review render` helper) exist, they are compared
   too, as an extra check. A test and a pre-run check enforce parity.
+- **Newlines**: the validation wrote each content to `content/<id>.md` and read it back in
+  text mode, which turns CRLF/CR into LF; the agent therefore saw LF newlines. The prompt builder
+  applies the same normalization (`universal_newlines`), found by the parity check on the first
+  real dry run (2026-11-16).
 - **Versions**: the *prompt version* is the template file (`skill_labeling_v1.md`) and its
   SHA-256 (`template_sha256`); the *labeling version* (`labeling_version: v1`) names one labeling
   run generation (the `al/` directory). Each item also stores the SHA-256 of its own rendered
@@ -37,6 +41,10 @@ Decisions for feature 003. References to feature 001 decisions are written `001/
 - **Decision**: Scope = every record of `skill_candidates.jsonl` whose `item_id`
   (`skill-<content_sha[:12]>`, as in 001) is not in `validation/skills/items.csv`. Expected:
   31,502 − 380 = 31,122. Item ids are checked for collisions (as script 3 does).
+- **Order and cap**: pending items are processed in `item_id` order; `--limit N` labels at most N
+  items per run, so a cap takes the first items in that order. Since `item_id` is a prefix of the
+  content hash, the order does not follow content, stars, or stratum. Part 1 (2026-11-23) stopped
+  at 10% of the scope (FR-001a).
 
 ## R3. Storage, batching, resume
 

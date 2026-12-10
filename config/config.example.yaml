@@ -45,6 +45,55 @@ primary_quarterly:
   period: quarterly                # OmniCCG --period
   min_comparable_for_test: 5
 
+agent_labeling:
+  model: claude-opus-5-5                       # must equal validation.agent_model
+  prompt_template: config/prompts/skill_labeling_v1.md
+  labeling_version: v1
+  workers: 8
+  batch_size: 500
+  max_attempts: 3
+  budget_usd: 1800
+  prior_cost_per_item_usd: 0.0563              # validation mean, used before the first batch
+  claude_bin: claude
+
 scan:
   batch_size: 100000
   skill_heuristic: config/heuristics/skill_terms_v1.yaml
+
+curation:
+  near_duplicate_threshold: 0.50                       # word-set Jaccard (feature 005)
+  manual_exclusions: config/curation/manual_exclusions.csv
+
+before_after:                                          # feature 004
+  cutoff: "2026-11-24T00:00:00Z"                       # FR-004, never from the run date
+  interval_days: 30                                    # FR-012
+  top_n: 10                                            # FR-008
+  min_commits_per_window: 10                           # FR-007
+  main_threshold: 0.598                                # FR-013a
+  sensitivity_thresholds: [0.4676, 0.75]
+  detector:
+    unit: methods
+    normalization: raw
+    comparator: char-ngram-dice
+    min_lines: 5
+    review: none
+  precision_sample:
+    seed: 2026
+    per_band: 10
+  agent_trailers:
+    names: [Claude, Copilot, Cursor, Codex, Devin, Gemini, Aider, Windsurf, Amazon Q]
+    email_domains: [anthropic.com]
+  its_min_versions_per_window: 4                       # FR-030
+  min_comparable_for_test: 5                           # FR-018
+  omniccg_bin: omniccg
+  timeout_s: 21600
+  languages:                                           # GitHub language -> MeClonDe code
+    C: c
+    "C#": cs
+    Java: java
+    Python: py
+    JavaScript: js
+    TypeScript: ts
+    Rust: rs
+  clone_url_template: "https://github.com/{full_name}"
+  language_overrides: config/before_after/language_overrides.csv   # FR-013, hand-edited

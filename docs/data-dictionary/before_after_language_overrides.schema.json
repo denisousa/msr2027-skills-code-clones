@@ -1,0 +1,25 @@
+{
+  "description": "Researcher's corrections of a project's main language (config/before_after/language_overrides.csv, read by stage 10); hand-edited, one row per project.",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`; must be a candidate project"
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "description": "Main language found in the code; a key of `languages`"
+    },
+    {
+      "name": "gitskills_language",
+      "type": "string",
+      "description": "Language GitSkills gave, kept for the record"
+    },
+    {
+      "name": "evidence",
+      "type": "string",
+      "description": "How the main language was established"
+    }
+  ]
+}

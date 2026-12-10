@@ -1,0 +1,70 @@
+{
+  "description": "Consensus of a coder pair (interim/coding/consensus_<a>_<b>.csv); hand-edited after both coders finish, one row per skill and dimension.",
+  "fields": [
+    {
+      "name": "round",
+      "type": "integer",
+      "description": "Coding round of the skill"
+    },
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "`skill-<content_sha[:12]>`"
+    },
+    {
+      "name": "n",
+      "type": "integer",
+      "description": "Number of the skill in `all_62_primary/_index.csv`"
+    },
+    {
+      "name": "skill",
+      "type": "string",
+      "description": "Skill name"
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "description": "GitHub URL of the skill file"
+    },
+    {
+      "name": "dimension",
+      "type": "string",
+      "description": "`RQ1-objetivo`, `RQ2-deteccao`, `RQ2-tipo-declarado`, `RQ2-tipo-alcancavel`, or `RQ3-gerencia`"
+    },
+    {
+      "name": "coder_a",
+      "type": "string",
+      "description": "First coder of the pair"
+    },
+    {
+      "name": "coder_b",
+      "type": "string",
+      "description": "Second coder of the pair"
+    },
+    {
+      "name": "best",
+      "type": "string",
+      "description": "Coder whose extraction was chosen, or `nova` for one written together"
+    },
+    {
+      "name": "excerpt",
+      "type": "string",
+      "description": "Chosen literal excerpt of the skill"
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "description": "Chosen code from `codebook.csv`"
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "description": "`acordo` (coders agreed) or `discussao` (settled by discussion)"
+    },
+    {
+      "name": "codebook_version",
+      "type": "string",
+      "description": "Codebook version used to code the row"
+    }
+  ]
+}

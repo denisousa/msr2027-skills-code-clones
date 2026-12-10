@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Agent Labeling of All Remaining Skill Candidates
+# Specification Quality Checklist: Agent Labeling of the Remaining Skill Candidates
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-11-16
@@ -34,4 +34,5 @@
 - The model id (`claude-opus-5-5`) and prompt version are named because the user's request fixes
   them as study conditions (comparability with the validation), not as implementation choices.
 - Resolved 2026-11-16: FR-010 (budget US$ 1,800, full run); human audit dropped (agent error from the 380-item validation only).
+- Updated 2026-11-26: Part 1 capped at 10% of the scope (FR-001a, SC-001, Assumptions); `manual` origin (FR-012).
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

@@ -1,0 +1,125 @@
+{
+  "description": "Final RQ1 labels of all 31,502 candidates (processed/rq1_labels.csv).",
+  "fields": [
+    {
+      "name": "content_sha",
+      "type": "string",
+      "description": "Content hash"
+    },
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "`skill-<content_sha[:12]>`"
+    },
+    {
+      "name": "skill_id",
+      "type": "string",
+      "description": "Representative occurrence `<repo>:<path>`"
+    },
+    {
+      "name": "stratum",
+      "type": "string",
+      "description": "`strong` or `weak`"
+    },
+    {
+      "name": "final_label",
+      "type": "string",
+      "description": "`primary`, `secondary`, `not_relevant`; empty if unlabeled"
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "description": "`validated` (human + agent), `agent_only`, `manual` (human only), or `unlabeled`"
+    },
+    {
+      "name": "agent_label",
+      "type": "string",
+      "description": "Agent's label (validation or feature 003 run)"
+    },
+    {
+      "name": "comment",
+      "type": "string",
+      "description": "Agent comment (`agent_only`, `validated`) or human comment (`manual`)"
+    },
+    {
+      "name": "unlabeled_reason",
+      "type": "string",
+      "description": "For `unlabeled`: last failure reason"
+    },
+    {
+      "name": "model",
+      "type": "string",
+      "description": "Agent model id"
+    },
+    {
+      "name": "prompt_template",
+      "type": "string",
+      "description": "Prompt template file (prompt version)"
+    },
+    {
+      "name": "template_sha256",
+      "type": "string",
+      "description": "SHA-256 of the prompt template"
+    },
+    {
+      "name": "n_copies",
+      "type": "integer",
+      "description": "`SKILL.md` copies with this content"
+    },
+    {
+      "name": "n_repos",
+      "type": "integer",
+      "description": "Repositories holding a copy"
+    },
+    {
+      "name": "n_fork_repos",
+      "type": "integer",
+      "description": "Of those, forks"
+    },
+    {
+      "name": "total_stars",
+      "type": "integer",
+      "description": "Sum of stars of those repositories"
+    },
+    {
+      "name": "max_stars",
+      "type": "integer",
+      "description": "Stars of the most popular repository (forks included)"
+    },
+    {
+      "name": "top_repo",
+      "type": "string",
+      "description": "Repository with `max_stars`"
+    },
+    {
+      "name": "top_repo_is_fork",
+      "type": "boolean",
+      "description": "Whether `top_repo` is a fork"
+    },
+    {
+      "name": "max_stars_nonfork",
+      "type": "integer",
+      "description": "Stars of the most popular non-fork repository"
+    },
+    {
+      "name": "top_repo_nonfork",
+      "type": "string",
+      "description": "Repository with `max_stars_nonfork`"
+    },
+    {
+      "name": "stars_missing",
+      "type": "boolean",
+      "description": "Some repository lacked GitSkills metadata (counted as 0)"
+    },
+    {
+      "name": "commit_sha",
+      "type": "string",
+      "description": "Commit SHA of the skill; empty because GitSkills stores no SHAs"
+    },
+    {
+      "name": "sha_status",
+      "type": "string",
+      "description": "`gitskills_no_sha` (Constitution II) or `enriched_from_git`"
+    }
+  ]
+}

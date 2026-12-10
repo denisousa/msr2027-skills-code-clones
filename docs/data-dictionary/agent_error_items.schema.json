@@ -1,0 +1,30 @@
+{
+  "description": "Agent vs. final label on the 380 validated items (processed/agent_error_items.csv).",
+  "fields": [
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "Validation item id"
+    },
+    {
+      "name": "stratum",
+      "type": "string",
+      "description": "Heuristic stratum: `strong` or `weak`"
+    },
+    {
+      "name": "agent_label",
+      "type": "string",
+      "description": "Agent decision (`primary`, `secondary`, or `not_relevant`)"
+    },
+    {
+      "name": "final_label",
+      "type": "string",
+      "description": "Final validated label (`primary`, `secondary`, or `not_relevant`)"
+    },
+    {
+      "name": "match",
+      "type": "boolean",
+      "description": "`agent_label == final_label`"
+    }
+  ]
+}

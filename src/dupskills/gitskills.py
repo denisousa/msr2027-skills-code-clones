@@ -54,3 +54,19 @@ def repos_by_name(conn: sqlite3.Connection, names: Iterable[str]) -> pd.DataFram
     return pd.read_sql(
         "SELECT r.* FROM temp.wanted_repo w JOIN repos r ON r.full_name = w.full_name", conn
     )
+
+
+def copies_by_sha(
+    conn: sqlite3.Connection, shas: Iterable[str], filename: str = "SKILL.md"
+) -> pd.DataFrame:
+    """Files with one of the content hashes and exactly this basename (uses idx_artifacts_sha)."""
+    conn.execute("CREATE TEMP TABLE IF NOT EXISTS wanted_copy (file_sha TEXT PRIMARY KEY)")
+    conn.execute("DELETE FROM temp.wanted_copy")
+    conn.executemany("INSERT OR IGNORE INTO temp.wanted_copy VALUES (?)", ((s,) for s in shas))
+    return pd.read_sql(
+        "SELECT a.repo_full_name, a.path, a.file_sha FROM temp.wanted_copy w "
+        "JOIN artifacts a ON a.file_sha = w.file_sha AND a.filename = ? "
+        "ORDER BY a.repo_full_name, a.path",
+        conn,
+        params=(filename,),
+    )

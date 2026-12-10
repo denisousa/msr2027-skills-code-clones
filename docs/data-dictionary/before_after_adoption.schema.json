@@ -1,0 +1,85 @@
+{
+  "description": "Adoption, windows and commit counts per cloned project (interim/before_after/adoption.csv, stage 12).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "skill_item_id",
+      "type": "string",
+      "description": "Primary skill whose commit is the adoption"
+    },
+    {
+      "name": "skill_path",
+      "type": "string",
+      "description": "Its path in the repository"
+    },
+    {
+      "name": "adoption_sha",
+      "type": "string",
+      "description": "Earliest primary-skill commit before the cut-off (FR-003)"
+    },
+    {
+      "name": "adoption_at",
+      "type": "string",
+      "description": "Its committer time, UTC (ISO 8601)"
+    },
+    {
+      "name": "first_commit_at",
+      "type": "string",
+      "description": "Earliest committer time in the history, UTC"
+    },
+    {
+      "name": "cutoff_at",
+      "type": "string",
+      "description": "Cut-off (FR-004)"
+    },
+    {
+      "name": "skill_age_days",
+      "type": "number",
+      "description": "D = cut-off - adoption, in days"
+    },
+    {
+      "name": "history_before_days",
+      "type": "number",
+      "description": "adoption - first commit, in days"
+    },
+    {
+      "name": "intervals_n",
+      "type": "integer",
+      "description": "floor(D / 30): sampled intervals per window"
+    },
+    {
+      "name": "since_date",
+      "type": "date",
+      "description": "First day of the first before-interval (OmniCCG --since)"
+    },
+    {
+      "name": "until_date",
+      "type": "date",
+      "description": "Last day of the last after-interval (OmniCCG --until)"
+    },
+    {
+      "name": "commits_before",
+      "type": "integer",
+      "description": "Non-merge commits in [adoption - D, adoption)"
+    },
+    {
+      "name": "commits_after",
+      "type": "integer",
+      "description": "Non-merge commits in [adoption, cut-off], adoption excluded"
+    },
+    {
+      "name": "same_day_pre_adoption_commits",
+      "type": "integer",
+      "description": "Commits on the UTC adoption day before adoption (research R3)"
+    },
+    {
+      "name": "later_events",
+      "type": "string",
+      "description": "`;`-joined `kind:item_id:sha7:date` (added, renamed, removed) up to the cut-off"
+    }
+  ]
+}

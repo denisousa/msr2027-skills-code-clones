@@ -11,6 +11,11 @@ The pipeline keeps three layers apart (FR-028):
 - `processed/`: final datasets used to answer RQ1 and RQ2.
   `processed/primary_quarterly/` holds that experiment's comparison, final dataset, funnel, and figures.
 
+Exception: the selection outputs of feature 004 (`interim/before_after/candidates.csv`,
+`clone_log.csv`, `adoption.csv`, `selection_summary.json`, `window_commits.csv`, the
+`commits/*.txt` OmniCCG lists, and their sidecars) are committed with `git add -f`, so the
+experiment can continue on another machine without the GitSkills database.
+
 Every dataset has a `.meta.json` provenance sidecar. Nothing in this folder is edited by hand,
 except reviewer sheets under `interim/validation/`. The folder is git-ignored; see
 `docs/reproduce.md` to regenerate it.

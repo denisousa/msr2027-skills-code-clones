@@ -1,0 +1,60 @@
+{
+  "description": "Versioned codebook of the qualitative coding (interim/coding/codebook.csv); hand-edited.",
+  "fields": [
+    {
+      "name": "codebook_version",
+      "type": "string",
+      "description": "Version in which the code was added or changed"
+    },
+    {
+      "name": "dimension",
+      "type": "string",
+      "description": "Dimension (RQ) the code belongs to"
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "description": "Code identifier"
+    },
+    {
+      "name": "definition",
+      "type": "string",
+      "description": "What the code means"
+    },
+    {
+      "name": "include_when",
+      "type": "string",
+      "description": "When to apply the code"
+    },
+    {
+      "name": "exclude_when",
+      "type": "string",
+      "description": "When not to apply the code"
+    },
+    {
+      "name": "example_item_id",
+      "type": "string",
+      "description": "Skill holding an example excerpt"
+    },
+    {
+      "name": "example_excerpt",
+      "type": "string",
+      "description": "Example excerpt"
+    },
+    {
+      "name": "added_round",
+      "type": "integer",
+      "description": "Round in which the code appeared; 0 = protocol"
+    },
+    {
+      "name": "added_by",
+      "type": "string",
+      "description": "Coder who proposed the code, or `protocolo`"
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "description": "Literature source of a closed code, or `protocolo`"
+    }
+  ]
+}

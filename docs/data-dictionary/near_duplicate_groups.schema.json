@@ -1,0 +1,35 @@
+{
+  "description": "Groups of near-duplicate primary skills (processed/curation/near_duplicate_groups.csv).",
+  "fields": [
+    {
+      "name": "group_id",
+      "type": "string",
+      "description": "`g01`, `g02`, ... in order of the smallest member `n`"
+    },
+    {
+      "name": "members",
+      "type": "string",
+      "description": "`;`-joined item ids, in `n` order"
+    },
+    {
+      "name": "members_n",
+      "type": "string",
+      "description": "`;`-joined numbers"
+    },
+    {
+      "name": "representative_item_id",
+      "type": "string",
+      "description": "Kept member; empty for a `manual_only` group"
+    },
+    {
+      "name": "rule",
+      "type": "string",
+      "description": "`max_stars_then_min_item_id`"
+    },
+    {
+      "name": "note",
+      "type": "string",
+      "description": "`manual_only` when every member was excluded manually"
+    }
+  ]
+}

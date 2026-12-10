@@ -1,0 +1,30 @@
+{
+  "description": "Human labels of candidates the agent could not label (interim/manual_labels.csv); hand-edited, origin `manual` in rq1_labels.",
+  "fields": [
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "`skill-<content_sha[:12]>`; not validated, no valid agent label"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "`primary`, `secondary`, or `not_relevant`"
+    },
+    {
+      "name": "comment",
+      "type": "string",
+      "description": "Justification, including why the agent could not label it"
+    },
+    {
+      "name": "labeled_by",
+      "type": "string",
+      "description": "Who labeled it"
+    },
+    {
+      "name": "labeled_at",
+      "type": "string",
+      "description": "Date, ISO 8601"
+    }
+  ]
+}

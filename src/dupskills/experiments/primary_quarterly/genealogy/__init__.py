@@ -1,4 +1,4 @@
-"""Clone genealogy extractors (stub and OmniCCG) behind one adapter contract."""
+"""Clone genealogy extractors; moved to `dupskills.genealogy` (feature 004), kept for 002."""
 
 from dupskills.experiments.primary_quarterly.genealogy.base import (
     OBSERVATION_FIELDS,
@@ -8,7 +8,7 @@ from dupskills.experiments.primary_quarterly.genealogy.base import (
     GenealogyRequest,
     get_extractor,
 )
-from dupskills.experiments.primary_quarterly.genealogy.omniccg import supported_language_codes
+from dupskills.genealogy.omniccg import supported_language_codes
 
 __all__ = [
     "OBSERVATION_FIELDS",

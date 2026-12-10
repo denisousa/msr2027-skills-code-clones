@@ -1,0 +1,80 @@
+{
+  "description": "Primary skills ranked by repository stars (processed/primary_ranking.csv).",
+  "fields": [
+    {
+      "name": "rank",
+      "type": "integer",
+      "description": "1 = most popular"
+    },
+    {
+      "name": "content_sha",
+      "type": "string",
+      "description": "Content hash"
+    },
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "`skill-<content_sha[:12]>`"
+    },
+    {
+      "name": "skill_id",
+      "type": "string",
+      "description": "Representative occurrence `<repo>:<path>`"
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "description": "`validated`, `agent_only`, or `manual`"
+    },
+    {
+      "name": "max_stars_nonfork",
+      "type": "integer",
+      "description": "Stars of the most popular non-fork repository"
+    },
+    {
+      "name": "top_repo_nonfork",
+      "type": "string",
+      "description": "That repository"
+    },
+    {
+      "name": "top_repo_url",
+      "type": "string",
+      "description": "Its GitHub URL"
+    },
+    {
+      "name": "n_repos",
+      "type": "integer",
+      "description": "Repositories holding a copy"
+    },
+    {
+      "name": "n_fork_repos",
+      "type": "integer",
+      "description": "Of those, forks"
+    },
+    {
+      "name": "total_stars",
+      "type": "integer",
+      "description": "Sum of stars"
+    },
+    {
+      "name": "skill_url",
+      "type": "string",
+      "description": "GitHub URL of the representative skill file"
+    },
+    {
+      "name": "content_path",
+      "type": "string",
+      "description": "Full skill text (`processed/primary/<item_id>.md`)"
+    },
+    {
+      "name": "commit_sha",
+      "type": "string",
+      "description": "Commit SHA of the skill; empty because GitSkills stores no SHAs"
+    },
+    {
+      "name": "sha_status",
+      "type": "string",
+      "description": "`gitskills_no_sha` (Constitution II) or `enriched_from_git`"
+    }
+  ]
+}

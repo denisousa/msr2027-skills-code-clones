@@ -1,0 +1,35 @@
+{
+  "description": "Every exclusion reason of the curation, one row per skill and reason (processed/curation/curation_reasons.csv).",
+  "fields": [
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "`skill-<content_sha[:12]>`"
+    },
+    {
+      "name": "n",
+      "type": "integer",
+      "description": "Number of the skill in `all_62_primary/_index.csv`"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "description": "`too_short`, `empty_sections`, `non_english`, or `near_duplicate`"
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "description": "`manual` (researcher) or `similarity` (computed)"
+    },
+    {
+      "name": "comment",
+      "type": "string",
+      "description": "Researcher evidence, or similarity to the representative"
+    },
+    {
+      "name": "representative_item_id",
+      "type": "string",
+      "description": "Kept representative for `near_duplicate`"
+    }
+  ]
+}

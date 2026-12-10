@@ -1,0 +1,35 @@
+{
+  "description": "Outcome of cloning each listed project (interim/before_after/clone_log.csv, stage 11).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "clone_status",
+      "type": "string",
+      "description": "`cloned`, `updated` or `failed`"
+    },
+    {
+      "name": "failure_reason",
+      "type": "string",
+      "description": "Git error when failed"
+    },
+    {
+      "name": "default_branch",
+      "type": "string",
+      "description": "Branch `origin/HEAD` points to"
+    },
+    {
+      "name": "head_sha",
+      "type": "string",
+      "description": "HEAD of the clone, the reference of later stages"
+    },
+    {
+      "name": "fetched_at",
+      "type": "string",
+      "description": "When the clone was made or updated (ISO 8601)"
+    }
+  ]
+}

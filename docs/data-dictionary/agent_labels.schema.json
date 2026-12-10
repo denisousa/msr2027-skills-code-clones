@@ -1,0 +1,95 @@
+{
+  "description": "Agent-only labels of the in-scope candidates (interim/agent_labels/labels.csv).",
+  "fields": [
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "`skill-<content_sha[:12]>`"
+    },
+    {
+      "name": "content_sha",
+      "type": "string",
+      "description": "Content hash"
+    },
+    {
+      "name": "stratum",
+      "type": "string",
+      "description": "`strong` or `weak`"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "`ok`, `invalid`, `failed`, or `pending`"
+    },
+    {
+      "name": "agent_label",
+      "type": "string",
+      "description": "`primary`, `secondary`, or `not_relevant`; empty unless `ok`"
+    },
+    {
+      "name": "comment",
+      "type": "string",
+      "description": "Agent's justification"
+    },
+    {
+      "name": "attempts",
+      "type": "integer",
+      "description": "Attempts so far"
+    },
+    {
+      "name": "last_reason",
+      "type": "string",
+      "description": "Reason of the last failed/invalid attempt"
+    },
+    {
+      "name": "model",
+      "type": "string",
+      "description": "Model id (run manifest)"
+    },
+    {
+      "name": "template_sha256",
+      "type": "string",
+      "description": "SHA-256 of the prompt template"
+    },
+    {
+      "name": "prompt_sha256",
+      "type": "string",
+      "description": "SHA-256 of this item's rendered prompt"
+    },
+    {
+      "name": "input_tokens",
+      "type": "integer",
+      "description": "Input tokens (non-cached), summed over attempts"
+    },
+    {
+      "name": "output_tokens",
+      "type": "integer",
+      "description": "Output tokens, summed over attempts"
+    },
+    {
+      "name": "cache_creation_tokens",
+      "type": "integer",
+      "description": "Cache-creation input tokens, summed over attempts"
+    },
+    {
+      "name": "cache_read_tokens",
+      "type": "integer",
+      "description": "Cache-read input tokens, summed over attempts"
+    },
+    {
+      "name": "cost_usd",
+      "type": "number",
+      "description": "Cost in USD at list price, summed over attempts"
+    },
+    {
+      "name": "duration_ms",
+      "type": "integer",
+      "description": "Duration of the last attempt"
+    },
+    {
+      "name": "labeled_at",
+      "type": "string",
+      "description": "When the valid response was stored, ISO 8601 with offset"
+    }
+  ]
+}

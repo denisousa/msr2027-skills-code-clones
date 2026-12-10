@@ -1,0 +1,7 @@
+{
+  "detector": "meclonde",
+  "meclonde_version": "0.9.1",
+  "vendored_commit": "abc1234",
+  "settings": {"unit": "methods", "normalization": "raw", "comparator": "char-ngram-dice", "threshold": 0.598, "min_lines": 5, "review": "none"},
+  "threshold": 0.598
+}

@@ -1,0 +1,55 @@
+{
+  "description": "One coder's qualitative coding (interim/coding/coding_<coder>.csv); hand-edited, one row per excerpt and code.",
+  "fields": [
+    {
+      "name": "round",
+      "type": "integer",
+      "description": "Coding round of the skill"
+    },
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "`skill-<content_sha[:12]>`"
+    },
+    {
+      "name": "n",
+      "type": "integer",
+      "description": "Number of the skill in `all_62_primary/_index.csv`"
+    },
+    {
+      "name": "skill",
+      "type": "string",
+      "description": "Skill name"
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "description": "GitHub URL of the skill file"
+    },
+    {
+      "name": "dimension",
+      "type": "string",
+      "description": "`RQ1-objetivo`, `RQ2-deteccao`, `RQ2-tipo-declarado`, `RQ2-tipo-alcancavel`, or `RQ3-gerencia`"
+    },
+    {
+      "name": "excerpt",
+      "type": "string",
+      "description": "Literal excerpt of the skill that supports the code"
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "description": "Code from `codebook.csv`; `ausente` if the skill lacks the dimension"
+    },
+    {
+      "name": "codebook_version",
+      "type": "string",
+      "description": "Codebook version used to code the row"
+    },
+    {
+      "name": "coder",
+      "type": "string",
+      "description": "`denis`, `italo`, or `thiago`"
+    }
+  ]
+}

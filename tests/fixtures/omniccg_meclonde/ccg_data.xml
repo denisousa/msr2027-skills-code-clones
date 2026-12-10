@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written MeClonDe genealogy over three 30-day versions; SHA<n>/DATE<n> are replaced
+     by the tests with the commits of the quarterly fixture repository. -->
+<genealogies>
+  <lineage genealogy="1" birth="Unknown" death="Complete-Removal" death_hash="SHA2">
+    <version nr="1" hash="SHA1" date="DATE1" author="Dev" evolution="None" change="None">
+      <source file="src/a.py" startline="1" endline="8" function_name="total_a"/>
+      <source file="src/b.py" startline="1" endline="8" function_name="total_b"/>
+    </version>
+  </lineage>
+  <lineage genealogy="2" birth="Add-Copy" death="None">
+    <version nr="1" hash="SHA1" date="DATE1" author="Dev" evolution="None" change="None">
+      <source file="src/c.py" startline="1" endline="6" function_name="c"/>
+      <source file="src/d.py" startline="1" endline="6" function_name="d"/>
+    </version>
+    <version nr="2" hash="SHA2" date="DATE2" author="Dev" evolution="Same" change="Inconsistent">
+      <source file="src/c.py" startline="1" endline="7" function_name="c"/>
+      <source file="src/d.py" startline="1" endline="6" function_name="d"/>
+    </version>
+    <version nr="3" hash="SHA3" date="DATE3" author="Dev" evolution="Addition" change="Consistent">
+      <source file="src/c.py" startline="1" endline="7" function_name="c"/>
+      <source file="src/d.py" startline="1" endline="7" function_name="d"/>
+      <source file="src/e.py" startline="1" endline="7" function_name="e"/>
+    </version>
+  </lineage>
+</genealogies>

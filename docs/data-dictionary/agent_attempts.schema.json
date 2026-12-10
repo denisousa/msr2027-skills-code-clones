@@ -1,0 +1,65 @@
+{
+  "description": "Append-only log of agent calls (interim/agent_labels/attempts.csv).",
+  "fields": [
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "Item id"
+    },
+    {
+      "name": "attempt",
+      "type": "integer",
+      "description": "Attempt number, from 1"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "`ok`, `invalid`, `failed`, or `usage_limit` (refused by the subscription quota; not counted as an attempt)"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "description": "Failure or invalid-response reason"
+    },
+    {
+      "name": "cost_usd",
+      "type": "number",
+      "description": "Cost of this call in USD (list price)"
+    },
+    {
+      "name": "input_tokens",
+      "type": "integer",
+      "description": "Input tokens"
+    },
+    {
+      "name": "output_tokens",
+      "type": "integer",
+      "description": "Output tokens"
+    },
+    {
+      "name": "cache_creation_tokens",
+      "type": "integer",
+      "description": "Cache-creation input tokens"
+    },
+    {
+      "name": "cache_read_tokens",
+      "type": "integer",
+      "description": "Cache-read input tokens"
+    },
+    {
+      "name": "duration_ms",
+      "type": "integer",
+      "description": "Call duration"
+    },
+    {
+      "name": "prompt_sha256",
+      "type": "string",
+      "description": "SHA-256 of the rendered prompt sent"
+    },
+    {
+      "name": "finished_at",
+      "type": "string",
+      "description": "ISO 8601 with offset"
+    }
+  ]
+}

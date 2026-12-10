@@ -1,0 +1,7 @@
+item_id,n,reason,comment
+skill-05b8a922128c,9,too_short,268 characters; body only links to another SKILL.md
+skill-0a6b4519db20,34,too_short,270 characters; body only links to another SKILL.md
+skill-11afbfde5a4d,48,too_short,264 characters; body only links to another SKILL.md
+skill-04dc18139f91,29,empty_sections,little content and headings without content
+skill-110fd33ac4ac,47,non_english,written in Japanese
+skill-149408539ba4,53,non_english,written in Spanish

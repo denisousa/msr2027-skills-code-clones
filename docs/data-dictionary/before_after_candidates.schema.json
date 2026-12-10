@@ -1,0 +1,125 @@
+{
+  "description": "Projects holding a curated primary skill, with every eligibility rule, status and rank (interim/before_after/candidates.csv; written by stage 10, completed by stage 12).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`, key"
+    },
+    {
+      "name": "repo_slug",
+      "type": "string",
+      "description": "`owner__name`, folder of the clone"
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "description": "Clone URL"
+    },
+    {
+      "name": "skill_item_ids",
+      "type": "string",
+      "description": "`;`-joined item ids of the primary skills it holds"
+    },
+    {
+      "name": "skill_paths",
+      "type": "string",
+      "description": "`;`-joined paths of those SKILL.md copies, same order"
+    },
+    {
+      "name": "representative_item_ids",
+      "type": "string",
+      "description": "`;`-joined kept skills they count as (005 near-duplicate representative)"
+    },
+    {
+      "name": "label_origin",
+      "type": "string",
+      "description": "Strongest origin of its labels: validated > manual > agent_only"
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "description": "Main language: GitSkills, or the researcher's correction"
+    },
+    {
+      "name": "language_source",
+      "type": "string",
+      "description": "`gitskills`, or `manual` when set by config/before_after/language_overrides.csv"
+    },
+    {
+      "name": "language_code",
+      "type": "string",
+      "description": "MeClonDe language code; empty if unsupported"
+    },
+    {
+      "name": "stars",
+      "type": "integer",
+      "description": "Stars in the GitSkills snapshot"
+    },
+    {
+      "name": "is_fork",
+      "type": "boolean",
+      "description": "Fork in the GitSkills snapshot"
+    },
+    {
+      "name": "rule_reachable",
+      "type": "boolean",
+      "description": "Clone or fetch succeeded; empty when not evaluated"
+    },
+    {
+      "name": "rule_not_fork",
+      "type": "boolean",
+      "description": "Not a fork; empty when not evaluated"
+    },
+    {
+      "name": "rule_has_source",
+      "type": "boolean",
+      "description": "Default branch holds files of its language; empty when not evaluated"
+    },
+    {
+      "name": "rule_language_supported",
+      "type": "boolean",
+      "description": "Main language is analyzed by MeClonDe; empty when not evaluated"
+    },
+    {
+      "name": "rule_adoption_known",
+      "type": "boolean",
+      "description": "A primary skill commit exists before the cut-off; empty when not evaluated"
+    },
+    {
+      "name": "rule_lifetime",
+      "type": "boolean",
+      "description": "History before adoption >= skill age (FR-005); empty when not evaluated"
+    },
+    {
+      "name": "rule_full_interval",
+      "type": "boolean",
+      "description": "At least one full 30-day interval per window; empty when not evaluated"
+    },
+    {
+      "name": "rule_activity_before",
+      "type": "boolean",
+      "description": "Commits before >= minimum (FR-007); empty when not evaluated"
+    },
+    {
+      "name": "rule_activity_after",
+      "type": "boolean",
+      "description": "Commits after >= minimum (FR-007); empty when not evaluated"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "`listed` (stage 10), then `selected`, `eligible_not_selected` or `excluded`"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "description": "First failing rule (both activity reasons, `;`-joined)"
+    },
+    {
+      "name": "rank",
+      "type": "integer",
+      "description": "Rank among eligible projects; empty otherwise"
+    }
+  ]
+}

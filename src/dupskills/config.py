@@ -1,7 +1,8 @@
 """Pipeline configuration: YAML file, overridable by DUPSKILLS_* environment variables."""
 
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, Field, SecretStr, model_validator
 from pydantic_settings import (
@@ -67,6 +68,101 @@ class PrimaryQuarterly(BaseModel):
         return self
 
 
+class AgentLabeling(BaseModel):
+    """Feature 003: agent-only labeling of the remaining candidates."""
+
+    model: str
+    prompt_template: Path
+    labeling_version: str
+    workers: int = Field(ge=1)
+    batch_size: int = Field(ge=1)
+    max_attempts: int = Field(ge=1)
+    budget_usd: float = Field(gt=0)
+    prior_cost_per_item_usd: float = Field(gt=0)
+    claude_bin: str
+
+
+class Curation(BaseModel):
+    """Feature 005: curation of the primary skills."""
+
+    near_duplicate_threshold: float = Field(default=0.50, gt=0, le=1)
+    manual_exclusions: Path = Path("config/curation/manual_exclusions.csv")
+
+
+class DetectorSettings(BaseModel):
+    """MeClonDe settings shared by every threshold run (feature 004, research R4)."""
+
+    unit: Literal["methods", "files"] = "methods"
+    normalization: str = "raw"
+    comparator: str = "char-ngram-dice"
+    min_lines: int = Field(default=5, gt=0)
+    review: Literal["none"] = "none"
+
+
+class PrecisionSampleSettings(BaseModel):
+    seed: int = 2026
+    per_band: int = Field(default=10, gt=0)
+
+
+class AgentTrailerSettings(BaseModel):
+    names: list[str] = [
+        "Claude",
+        "Copilot",
+        "Cursor",
+        "Codex",
+        "Devin",
+        "Gemini",
+        "Aider",
+        "Windsurf",
+        "Amazon Q",
+    ]
+    email_domains: list[str] = ["anthropic.com"]
+
+
+class BeforeAfterSettings(BaseModel):
+    """Feature 004: before/after genealogies of the top primary-skill projects."""
+
+    cutoff: AwareDatetime = datetime(2026, 11, 24, tzinfo=UTC)
+    interval_days: int = Field(default=30, gt=0)
+    top_n: int = Field(default=10, gt=0)
+    min_commits_per_window: int = Field(default=10, ge=0)
+    main_threshold: float = Field(default=0.598, gt=0, le=1)
+    sensitivity_thresholds: list[Annotated[float, Field(gt=0, le=1)]] = [0.4676, 0.75]
+    detector: DetectorSettings = DetectorSettings()
+    precision_sample: PrecisionSampleSettings = PrecisionSampleSettings()
+    agent_trailers: AgentTrailerSettings = AgentTrailerSettings()
+    its_min_versions_per_window: int = Field(default=4, ge=2)
+    min_comparable_for_test: int = Field(default=5, ge=2)
+    omniccg_bin: str = "omniccg"
+    timeout_s: int = Field(default=21600, gt=0)
+    # GitHub main language -> MeClonDe code (OmniCCG DETECTOR_LANGUAGES["meclonde"]).
+    languages: dict[str, str] = {
+        "C": "c",
+        "C#": "cs",
+        "Java": "java",
+        "Python": "py",
+        "JavaScript": "js",
+        "TypeScript": "ts",
+        "Rust": "rs",
+    }
+    clone_url_template: str = "https://github.com/{full_name}"  # `{full_name}`, `{slug}`
+    # Researcher's corrections of a project's main language (FR-013); optional.
+    language_overrides: Path = Path("config/before_after/language_overrides.csv")
+
+    @model_validator(mode="after")
+    def _distinct_thresholds(self) -> "BeforeAfterSettings":
+        if self.main_threshold in self.sensitivity_thresholds:
+            raise ValueError("before_after.main_threshold must not be a sensitivity threshold")
+        if len(set(self.sensitivity_thresholds)) != len(self.sensitivity_thresholds):
+            raise ValueError("before_after.sensitivity_thresholds must be distinct")
+        return self
+
+    @property
+    def thresholds(self) -> list[float]:
+        """Main threshold first, then the sensitivity thresholds."""
+        return [self.main_threshold, *self.sensitivity_thresholds]
+
+
 class Scan(BaseModel):
     batch_size: int = Field(gt=0)
     skill_heuristic: Path
@@ -83,8 +179,18 @@ class Settings(BaseSettings):
     validation: Validation
     genealogy: Genealogy
     primary_quarterly: PrimaryQuarterly
+    agent_labeling: AgentLabeling
     scan: Scan
+    curation: Curation = Curation()
+    before_after: BeforeAfterSettings = BeforeAfterSettings()
     github_token: SecretStr | None = Field(default=None, validation_alias="GITHUB_TOKEN")
+
+    @model_validator(mode="after")
+    def _same_agent_model(self) -> "Settings":
+        # Agent-only labels are comparable with the validation only under the same model.
+        if self.agent_labeling.model != self.validation.agent_model:
+            raise ValueError("agent_labeling.model must equal validation.agent_model")
+        return self
 
     @classmethod
     def settings_customise_sources(

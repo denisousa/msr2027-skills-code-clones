@@ -47,3 +47,42 @@ def test_fill_copies_valid_responses_only(tmp_path):
     fill_sheet(tmp_path)
     sheet = pd.read_csv(tmp_path / "agent.csv", keep_default_na=False).set_index("item_id")
     assert sheet.loc["a", "decision"] == "secondary"
+
+
+# --------------------------------------------------------------------------- shared helpers
+
+from dupskills.agent_review import (  # noqa: E402
+    AGENT_ARGS,
+    parse_run,
+    render_prompt,
+    run_agent,
+    strip_provenance,
+)
+
+
+def test_strip_provenance_only_leading_header():
+    text = "<!-- a:b | http://x -->\n\nBody <!-- keep -->\n\nend"
+    assert strip_provenance(text) == "Body <!-- keep -->\n\nend"
+    assert strip_provenance("no header") == "no header"
+
+
+def test_render_prompt():
+    out = render_prompt("t={matched_terms} x={matched_text}\n{content}", "dry", "DRY", "c {y}")
+    assert out == "t=dry x=DRY\nc {y}"
+
+
+def test_run_agent_and_parse(fake_claude_bin, tmp_path):
+    run = run_agent("hello STUB_PRIMARY", "claude-opus-5-5", tmp_path, fake_claude_bin)
+    assert run.returncode == 0
+    parsed = parse_run(run.stdout)
+    assert json.loads(parsed["result_text"])["decision"] == "primary"
+    assert parsed["cost_usd"] == 0.05 and parsed["output_tokens"] == 20
+    assert parsed["cache_read_tokens"] == 100 and parsed["duration_ms"] == 10
+    assert AGENT_ARGS == [
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--no-session-persistence",
+        "--output-format",
+        "json",
+    ]

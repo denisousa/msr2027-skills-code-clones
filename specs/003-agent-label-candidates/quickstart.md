@@ -1,4 +1,4 @@
-# Quickstart: Agent Labeling of All Remaining Skill Candidates
+# Quickstart: Agent Labeling of the Remaining Skill Candidates
 
 ## Prerequisites
 
@@ -38,14 +38,16 @@ Expected: dry run reports 31,122 in scope and ~US$ 1,750 projected; prompt parit
 380 validated items; the smoke run labels 20 items with cost recorded per item in `labels.csv`
 and one ledger row.
 
-## 4. Full run (resumable)
+## 4. Labeling in slices (resumable)
 
 ```sh
-uv run python scripts/6_label_remaining_candidates.py
+uv run python scripts/6_label_remaining_candidates.py --limit 311   # 1% of the scope per run
 ```
 
-Expected: ~4–5 hours with 8 workers; `ledger.csv` shows cumulative cost ≤ US$ 1,800; rerunning
-sends only pending/failed items.
+Repeat until the cap; check `done_total` in `al/ledger.csv` first and trim `--limit` so the cap is
+not passed. Part 1 stopped at 10% (3,112 agent labels, US$ 176.14). Without `--limit`, the run
+labels the whole scope (~4–5 hours with 8 workers, cumulative cost ≤ US$ 1,800). Rerunning sends
+only pending/failed items.
 
 ## 5. Final dataset and ranking
 
@@ -53,6 +55,7 @@ sends only pending/failed items.
 uv run python scripts/7_build_rq1_labels.py
 ```
 
-Expected: `rq1_labels.csv` with 31,502 rows (380 `validated`); counts per label × origin ×
-stratum with corrected counts and 95% intervals; `primary_ranking.csv` ordered by stars, the
-input of feature 004.
+Expected: `rq1_labels.csv` with 31,502 rows (after Part 1: 380 `validated`, 3,112 `agent_only`,
+1 `manual`, 28,009 `unlabeled`); counts per label × origin × stratum with corrected counts and 95%
+intervals, for the labeled items only; `primary_ranking.csv` ordered by stars (62 `primary` after
+Part 1), the input of the later analyses.

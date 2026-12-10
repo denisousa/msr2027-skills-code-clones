@@ -52,3 +52,64 @@ def test_primary_quarterly_rejects_reversed_bounds(tmp_path):
     )
     with pytest.raises(ValidationError):
         load_settings(config)
+
+
+def test_agent_labeling_section():
+    al = load_settings(EXAMPLE).agent_labeling
+    assert al.model == "claude-opus-5-5" and al.budget_usd == 1800
+    assert al.prompt_template.name == "skill_labeling_v1.md"
+
+
+def test_agent_labeling_model_must_match_validation(monkeypatch):
+    monkeypatch.setenv("DUPSKILLS_AGENT_LABELING__MODEL", "claude-haiku-5-5")
+    with pytest.raises(ValidationError):
+        load_settings(EXAMPLE)
+
+
+def test_curation_section():
+    curation = load_settings(EXAMPLE).curation
+    assert curation.near_duplicate_threshold == 0.50
+    assert curation.manual_exclusions == Path("config/curation/manual_exclusions.csv")
+
+
+def test_curation_rejects_out_of_range_threshold(monkeypatch):
+    monkeypatch.setenv("DUPSKILLS_CURATION__NEAR_DUPLICATE_THRESHOLD", "1.5")
+    with pytest.raises(ValidationError):
+        load_settings(EXAMPLE)
+
+
+def test_before_after_section():
+    ba = load_settings(EXAMPLE).before_after
+    assert ba.cutoff.isoformat() == "2026-11-24T00:00:00+00:00"
+    assert ba.interval_days == 30 and ba.top_n == 10 and ba.min_commits_per_window == 10
+    assert ba.thresholds == [0.598, 0.4676, 0.75]
+    assert ba.detector.comparator == "char-ngram-dice" and ba.detector.min_lines == 5
+    assert "Amazon Q" in ba.agent_trailers.names
+
+
+def test_before_after_rejects_naive_cutoff(tmp_path):
+    config = tmp_path / "config.yaml"
+    config.write_text(
+        EXAMPLE.read_text().replace(
+            'cutoff: "2026-11-24T00:00:00Z"', 'cutoff: "2026-11-24T00:00:00"'
+        )
+    )
+    with pytest.raises(ValidationError):
+        load_settings(config)
+
+
+def test_before_after_rejects_duplicated_threshold(tmp_path):
+    config = tmp_path / "config.yaml"
+    config.write_text(
+        EXAMPLE.read_text().replace(
+            "sensitivity_thresholds: [0.4676, 0.75]", "sensitivity_thresholds: [0.598, 0.75]"
+        )
+    )
+    with pytest.raises(ValidationError):
+        load_settings(config)
+
+
+def test_before_after_rejects_out_of_range_threshold(monkeypatch):
+    monkeypatch.setenv("DUPSKILLS_BEFORE_AFTER__MAIN_THRESHOLD", "0")
+    with pytest.raises(ValidationError):
+        load_settings(EXAMPLE)

@@ -1,0 +1,35 @@
+{
+  "description": "Word-set Jaccard index of every pair of primary skills (processed/curation/similarity_pairs.csv).",
+  "fields": [
+    {
+      "name": "item_id_a",
+      "type": "string",
+      "description": "First skill (smaller `n`)"
+    },
+    {
+      "name": "n_a",
+      "type": "integer",
+      "description": "Its number"
+    },
+    {
+      "name": "item_id_b",
+      "type": "string",
+      "description": "Second skill"
+    },
+    {
+      "name": "n_b",
+      "type": "integer",
+      "description": "Its number"
+    },
+    {
+      "name": "jaccard",
+      "type": "number",
+      "description": "Shared distinct lower-cased words / words in either (0-1)"
+    },
+    {
+      "name": "at_or_above_threshold",
+      "type": "boolean",
+      "description": "`jaccard >= near_duplicate_threshold`"
+    }
+  ]
+}

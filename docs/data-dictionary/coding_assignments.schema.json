@@ -1,0 +1,60 @@
+{
+  "description": "Round and coder pair of every curated primary skill (interim/coding/coding_assignments.csv).",
+  "fields": [
+    {
+      "name": "round",
+      "type": "integer",
+      "description": "Coding round: 10 skills in round 1, then 6 per round"
+    },
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "`skill-<content_sha[:12]>`"
+    },
+    {
+      "name": "n",
+      "type": "integer",
+      "description": "Number of the skill in `all_62_primary/_index.csv`"
+    },
+    {
+      "name": "skill",
+      "type": "string",
+      "description": "Skill name taken from the file name"
+    },
+    {
+      "name": "repo",
+      "type": "string",
+      "description": "GitHub `owner/name` of the top repository"
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "description": "Path of the SKILL.md inside the repository"
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "description": "GitHub URL of the skill file"
+    },
+    {
+      "name": "file",
+      "type": "string",
+      "description": "File of the skill in `all_62_primary/`"
+    },
+    {
+      "name": "origin",
+      "type": "string",
+      "description": "`validated` (human + agent) or `agent_only`"
+    },
+    {
+      "name": "coder_a",
+      "type": "string",
+      "description": "First coder of the pair"
+    },
+    {
+      "name": "coder_b",
+      "type": "string",
+      "description": "Second coder of the pair"
+    }
+  ]
+}
