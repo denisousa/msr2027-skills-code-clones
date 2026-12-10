@@ -1,6 +1,6 @@
 # Handover — feature 004 (antes/depois da adoção de skills primary)
 
-Última atualização: 2026-12-10. Branch: `001-duplication-skills-genealogy`.
+Última atualização: 2026-12-10. Branch: `main`.
 Spec: `specs/004-top-primary-before-after/` (leia `spec.md`, seção *Clarifications*, sessão
 2026-12-10, para todas as decisões abaixo).
 
