@@ -1,0 +1,30 @@
+{
+  "output": "data/interim/before_after/adoption.csv",
+  "stage": "12_select_projects",
+  "package_version": "0.1.0",
+  "params": {
+    "cutoff": "2026-11-24T00:00:00+00:00",
+    "interval_days": 30,
+    "min_commits_per_window": 10,
+    "top_n": 10,
+    "ref": "HEAD"
+  },
+  "inputs": [
+    {
+      "path": "data/interim/before_after/candidates.csv",
+      "size": 18405,
+      "sha256": "7fbe18f4c57fac61af4496aa31d69b041365d829e939597ec1fccc2389ea5116"
+    },
+    {
+      "path": "data/interim/before_after/clone_log.csv",
+      "size": 8806,
+      "sha256": "365b6ed843340f5d883f74e0009f1e81ba327f2e35a8e607e29740ea489931a1"
+    }
+  ],
+  "started_at": "2026-12-10T22:02:46+00:00",
+  "finished_at": "2026-12-10T22:06:35+00:00",
+  "counts": {
+    "processed": 68,
+    "selected": 4
+  }
+}

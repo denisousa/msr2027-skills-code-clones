@@ -1,0 +1,22 @@
+{
+  "output": "data/interim/before_after/clone_log.csv",
+  "stage": "11_clone_projects",
+  "package_version": "0.1.0",
+  "params": {
+    "ref": "HEAD"
+  },
+  "inputs": [
+    {
+      "path": "data/interim/before_after/candidates.csv",
+      "size": 17720,
+      "sha256": "b8e8eaea75ea432294a22be7f97b899a14c44e14e6f4d5380dc8110f74119930"
+    }
+  ],
+  "started_at": "2026-12-10T20:44:50+00:00",
+  "finished_at": "2026-12-10T21:04:27+00:00",
+  "counts": {
+    "skipped": 32,
+    "failed": 5,
+    "processed": 31
+  }
+}
