@@ -1,13 +1,43 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
 *.egg-info/
-*.pyc
-*.swp
-.DS_Store
-.env
+build/
+dist/
+.venv/
+.mypy_cache/
 .pytest_cache/
 .ruff_cache/
-.venv/
-__pycache__/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+
+# --- Secrets and local config ---
+.env
 config/config.yaml
+.claude/settings.local.json
+
+# --- Data (regenerate with docs/reproduce.md) ---
+# Exception: the feature 004 selection outputs under data/interim/before_after/
+# are committed with `git add -f` (see data/README.md).
 data/interim/
 data/processed/
 data/raw/
+
+# Spreadsheets stay CSV in the repo; no Excel exports.
+*.xlsx
+*.xls
+~$*
+
+# --- Logs ---
+*.log
+
+# --- Editors and OS ---
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
