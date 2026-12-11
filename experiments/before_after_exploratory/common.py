@@ -2,6 +2,9 @@
 
 import collections
 import csv
+import json
+import lzma
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -9,6 +12,18 @@ PROCESSED = ROOT / "data" / "processed" / "before_after"
 INTERIM = ROOT / "data" / "interim" / "before_after"
 RESULTS = Path(__file__).resolve().parent / "results"
 WINDOWS = {"before": "antes", "after": "depois"}
+
+
+def read_jsonl(path: Path) -> Iterator[dict]:
+    """Rows of a JSON Lines file, or of its committed `.xz` copy when the file is missing."""
+    packed = path.with_name(path.name + ".xz")
+    if not path.exists() and not packed.exists():
+        raise FileNotFoundError(f"{path} (nor {packed.name}); see README.md")
+    opener = open if path.exists() else lzma.open
+    with opener(path if path.exists() else packed, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip():
+                yield json.loads(line)
 
 
 def symmetric_k() -> dict[str, int]:

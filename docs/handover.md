@@ -42,7 +42,10 @@ Spec: `specs/004-top-primary-before-after/` (leia `spec.md`, seção *Clarificat
 
 Em `data/interim/before_after/`: `candidates.csv`, `clone_log.csv`, `adoption.csv`,
 `selection_summary.json`, `window_commits.csv` (os 2.027 commits) e `commits/<owner>__<name>.txt`
-(uma lista `--commits` por projeto; o cabeçalho `#` traz o comando de uso). Com eles, o banco
+(uma lista `--commits` por projeto; o cabeçalho `#` traz o comando de uso). Desde 2026-12-11
+também o `data/processed/before_after/versions.csv` do estágio 14 e cópias xz de
+`observations.jsonl` e `window_commit_messages.jsonl` (`*.jsonl.xz`; `xz -dk` restaura). Com
+elas, as análises de `experiments/before_after_exploratory/` rodam sem refazer o estágio 14. Com eles, o banco
 GitSkills (44 GB) não é necessário para continuar.
 
 ## Montar outra máquina

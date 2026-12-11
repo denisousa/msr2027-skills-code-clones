@@ -9,10 +9,18 @@ its full length (Cosmian/kms 253, vscode-sfdx-hardis 129, IHeartFiction 182, coo
 Inputs (stage 14 and 12b outputs, threshold 0.90): `data/processed/before_after/versions.csv`,
 `observations.jsonl` and `data/interim/before_after/window_commit_messages.jsonl`.
 
+The two JSON Lines files are git-ignored, but their xz copies are committed
+(`observations.jsonl.xz`, 2.0 MB for 408 MB; `window_commit_messages.jsonl.xz`, 0.4 MB). When
+an original is missing, the scripts read the `.xz` copy. A fresh clone therefore runs all the
+analyses below without cloning the projects or rerunning stage 14. `pack_inputs.py` rebuilds the
+copies from the originals (about 2 minutes). Each `.xz.meta.json` holds the SHA-256 of the
+original, and the script checks the round trip.
+
 | Script | Output in `results/` | What it measures |
 |---|---|---|
 | `genealogy_all_lineages.py` | `genealogy_all_lineages.csv` | genealogy events of every lineage present in each window |
 | `genealogy_born_in_window.py` | `genealogy_born_in_window.csv` | only lineages born in each window, and only their events in that same window; lineages present at the first analyzed commit (unknown birth) are left out |
+| `pack_inputs.py` | `*.jsonl.xz` next to the inputs | compresses the inputs for git (run after stage 12b or 14 changes) |
 | `message_terms.py` | `message_terms_summary.csv`, `message_terms_hits.csv` | the skill duplication terms (`config/heuristics/skill_terms_v1.yaml`) applied to full commit messages; the adoption commit (point 0) is counted apart |
 
 Run from this folder, with the project environment:

@@ -6,18 +6,15 @@ lineages born outside the symmetric windows are left out.
 """
 
 import collections
-import json
 
-from common import PROCESSED, first_point, symmetric_k, window_of, write_rows
+from common import PROCESSED, first_point, read_jsonl, symmetric_k, window_of, write_rows
 
 K, FIRST = symmetric_k(), first_point()
 obs = collections.defaultdict(list)
-with open(PROCESSED / "observations.jsonl") as fh:
-    for line in fh:
-        o = json.loads(line)
-        obs[(o["repo_full_name"], o["lineage_id"])].append(
-            (o["point_index"], o["change_pattern"], o["evolution_pattern"], o["state"])
-        )
+for o in read_jsonl(PROCESSED / "observations.jsonl"):
+    obs[(o["repo_full_name"], o["lineage_id"])].append(
+        (o["point_index"], o["change_pattern"], o["evolution_pattern"], o["state"])
+    )
 
 stats = collections.defaultdict(collections.Counter)
 for (repo, _), rows in obs.items():
