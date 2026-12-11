@@ -127,6 +127,8 @@ def test_adoption_row_fields(quarterly_repo):
     assert (row["since_date"], row["until_date"]) == ("2025-06-16", "2025-10-13")
     assert (row["commits_before"], row["commits_after"]) == (2, 1)
     assert row["same_day_pre_adoption_commits"] == 0
+    # Intervals [06-16, 07-16) and [07-16, 08-15): only the first has commits (06-20, 07-15).
+    assert row["active_intervals_before"] == 1
 
 
 def test_adoption_row_without_adoption(quarterly_repo):

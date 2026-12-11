@@ -55,6 +55,21 @@ def window_of(point: int, k: int) -> str | None:
     return None
 
 
+def message_window_of(point: int, k: int) -> str | None:
+    """Message analyses: `before` for -k..-1, `after` for 1..k, `adoption` for 0.
+
+    The adoption commit only adds the skill, so the after window skips it and still has k
+    commits.
+    """
+    if point == 0:
+        return "adoption"
+    if -k <= point <= -1:
+        return "before"
+    if 1 <= point <= k:
+        return "after"
+    return None
+
+
 def write_rows(rows: list[dict], name: str) -> Path:
     RESULTS.mkdir(exist_ok=True)
     path = RESULTS / name

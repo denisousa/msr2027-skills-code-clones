@@ -202,6 +202,7 @@ def _facts(ctx: StageContext, candidates: pd.DataFrame, clones: pd.DataFrame) ->
         fact = {"repo_full_name": name, "reachable": name in reachable, "has_source": False}
         fact |= {"adoption_sha": "", "history_before_days": "", "skill_age_days": ""}
         fact |= {"intervals_n": "", "commits_before": 0, "commits_after": 0}
+        fact["active_intervals_before"] = 0
         if name in reachable:
             repo = Repo(ctx.settings.paths.repos_dir / row.repo_slug)
             # An unsupported language cannot be checked by extension: GitHub's main language
@@ -221,7 +222,8 @@ def _facts(ctx: StageContext, candidates: pd.DataFrame, clones: pd.DataFrame) ->
             fact |= {
                 k: adoption[k] for k in ("adoption_sha", "history_before_days", "skill_age_days")
             }
-            fact |= {k: adoption[k] for k in ("intervals_n", "commits_before", "commits_after")}
+            keys = ("intervals_n", "commits_before", "commits_after", "active_intervals_before")
+            fact |= {k: adoption[k] for k in keys}
             fact["commits_before"] = fact["commits_before"] or 0
             fact["commits_after"] = fact["commits_after"] or 0
         facts.append(fact)
@@ -235,7 +237,12 @@ def select_projects(ctx: StageContext) -> None:
     candidates = _candidates(ctx)
     clones = _read(out / "clone_log.csv", "11_clone_projects.py")
     adoptions, facts = _facts(ctx, candidates, clones)
-    ruled = apply_rules(candidates, facts, settings.min_commits_per_window)
+    ruled = apply_rules(
+        candidates,
+        facts,
+        settings.min_commits_per_window,
+        settings.require_active_before_intervals,
+    )
     ranked = rank_and_select(ruled, facts, settings.top_n)[CANDIDATE_COLUMNS]
     cutoff = to_iso(settings.cutoff)
     summary = selection_summary(ranked, settings.top_n, cutoff)
@@ -245,6 +252,7 @@ def select_projects(ctx: StageContext) -> None:
         "cutoff": cutoff,
         "interval_days": settings.interval_days,
         "min_commits_per_window": settings.min_commits_per_window,
+        "require_active_before_intervals": settings.require_active_before_intervals,
         "top_n": settings.top_n,
         "ref": REF,
     }

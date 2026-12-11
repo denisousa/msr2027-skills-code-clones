@@ -27,9 +27,9 @@ to `paths.data_dir`.
 | `language_code` | string | OmniCCG code, empty if unsupported |
 | `stars` | integer | GitSkills snapshot |
 | `is_fork` | boolean | |
-| `rule_reachable`, `rule_not_fork`, `rule_has_source`, `rule_language_supported`, `rule_adoption_known`, `rule_lifetime`, `rule_full_interval`, `rule_activity_before`, `rule_activity_after` | boolean or empty | empty = not evaluated (an earlier rule failed); the two activity rules are always evaluated together |
+| `rule_reachable`, `rule_not_fork`, `rule_has_source`, `rule_language_supported`, `rule_adoption_known`, `rule_lifetime`, `rule_full_interval`, `rule_activity_before`, `rule_activity_after`, `rule_active_intervals_before` | boolean or empty | empty = not evaluated (an earlier rule failed); the two activity rules are always evaluated together |
 | `status` | enum | `selected`, `eligible_not_selected`, `excluded` |
-| `reason` | string | first failing rule: `unreachable`, `fork`, `no_source`, `unsupported_language`, `adoption_unknown`, `insufficient_before_history`, `no_full_interval` (skill younger than one interval, n = 0), `insufficient_activity_before`, `insufficient_activity_after` (both `;`-joined when both fail) |
+| `reason` | string | first failing rule: `unreachable`, `fork`, `no_source`, `unsupported_language`, `adoption_unknown`, `insufficient_before_history`, `no_full_interval` (skill younger than one interval, n = 0), `insufficient_activity_before`, `insufficient_activity_after` (both `;`-joined when both fail), `inactive_before_intervals` (FR-007a, 2026-12-11) |
 | `rank` | integer | eligible only |
 
 **Status flow**: `listed` → (clone) → `excluded` or (adoption, rules) → `eligible` → rank →
@@ -57,6 +57,7 @@ for it and `rule_language_supported` gives the reason.
 | `since_date`, `until_date` | date | OmniCCG boundaries (research R3) |
 | `commits_before`, `commits_after` | integer | FR-007 counts |
 | `same_day_pre_adoption_commits` | integer | research R3 boundary detail |
+| `active_intervals_before` | integer | before-intervals with a non-merge commit (FR-007a); in the 2026-12-10 snapshot, filled only for the projects cloned when the rule was added |
 | `later_events` | string | `;`-joined `kind:item_id:sha7:date`, kind ∈ {`added` (another primary skill), `renamed`, `removed`}, up to the cut-off |
 | `skill_item_id`, `skill_path` | string | the skill whose commit is the adoption |
 

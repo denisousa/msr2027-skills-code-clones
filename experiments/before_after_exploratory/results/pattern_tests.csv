@@ -1,0 +1,15 @@
+pattern,level,repo_full_name,positive,negative,before_pos,before_neg,after_pos,after_neg,before_share,after_share,odds_ratio_after_vs_before,fisher_p,p_holm
+change,event,Cosmian/kms,consistent,inconsistent,16,43,21,10,0.2712,0.6774,5.6438,0.000284,0.000852
+change,event,hardisgroupcom/vscode-sfdx-hardis,consistent,inconsistent,2,4,3,1,0.3333,0.75,6.0,0.52381,1.0
+change,event,SheepReaper/IHeartFiction,consistent,inconsistent,0,1,2,1,0.0,0.6667,inf,1.0,1.0
+change,event,"POOLED (CMH, 3 projects)",consistent,inconsistent,18,48,26,12,,,5.9326,0.000137,Breslow-Day p=0.8524
+evolution,event,Cosmian/kms,addition,subtraction,7,15,3,15,0.3182,0.1667,0.4286,0.464473,0.464473
+evolution,event,hardisgroupcom/vscode-sfdx-hardis,addition,subtraction,0,2,0,2,0.0,0.0,,,
+evolution,event,SheepReaper/IHeartFiction,addition,subtraction,0,1,0,0,0.0,,,,
+change,lineage,Cosmian/kms,no_inconsistent,any_inconsistent,10,31,16,8,0.2439,0.6667,6.2,0.001409,0.004227
+change,lineage,hardisgroupcom/vscode-sfdx-hardis,no_inconsistent,any_inconsistent,2,2,1,1,0.5,0.5,1.0,1.0,1.0
+change,lineage,SheepReaper/IHeartFiction,no_inconsistent,any_inconsistent,0,1,2,1,0.0,0.6667,inf,1.0,1.0
+change,lineage,"POOLED (CMH, 3 projects)",no_inconsistent,any_inconsistent,12,34,19,10,,,5.4115,0.002126,Breslow-Day p=0.4894
+evolution,lineage,Cosmian/kms,no_subtraction,any_subtraction,6,14,3,15,0.3,0.1667,0.4667,0.454308,0.454308
+evolution,lineage,hardisgroupcom/vscode-sfdx-hardis,no_subtraction,any_subtraction,0,2,0,2,0.0,0.0,,,
+evolution,lineage,SheepReaper/IHeartFiction,no_subtraction,any_subtraction,0,1,0,0,0.0,,,,

@@ -134,6 +134,9 @@ class BeforeAfterSettings(BaseModel):
     interval_days: int = Field(default=30, gt=0)
     top_n: int = Field(default=10, gt=0)
     min_commits_per_window: int = Field(default=10, ge=0)
+    # FR-007a (2026-12-11): commits in every 30-day interval of the before window. False
+    # reproduces the selection of 2026-12-10, which kept scylladb/coodie.
+    require_active_before_intervals: bool = True
     # Explicit high threshold for qwen3 on raw methods (decision of 2026-12-11, precision).
     main_threshold: float = Field(default=0.90, gt=0, le=1)
     sensitivity_thresholds: list[Annotated[float, Field(gt=0, le=1)]] = []

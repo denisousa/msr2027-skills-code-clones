@@ -80,6 +80,11 @@
       "name": "later_events",
       "type": "string",
       "description": "`;`-joined `kind:item_id:sha7:date` (added, renamed, removed) up to the cut-off"
+    },
+    {
+      "name": "active_intervals_before",
+      "type": "integer",
+      "description": "Before-intervals with a non-merge commit (FR-007a); must equal `intervals_n`"
     }
   ]
 }

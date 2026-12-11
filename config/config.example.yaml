@@ -69,6 +69,7 @@ before_after:                                          # feature 004
   interval_days: 30                                    # FR-012
   top_n: 10                                            # FR-008
   min_commits_per_window: 10                           # FR-007
+  require_active_before_intervals: true                # FR-007a (2026-12-11): commits in every before-interval
   # FR-013a (decision of 2026-12-11): qwen3 embeddings on raw methods, no review, with an
   # explicit high threshold for precision; the calibrated 0.7441 put 83-94% of the methods in
   # clone classes in a pilot (docs/handover.md). No sensitivity runs.

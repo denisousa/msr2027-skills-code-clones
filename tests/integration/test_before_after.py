@@ -30,6 +30,8 @@ ENV = {
     "DUPSKILLS_BEFORE_AFTER__CUTOFF": "2025-11-10T00:00:00Z",
     "DUPSKILLS_BEFORE_AFTER__MIN_COMMITS_PER_WINDOW": "1",
     "DUPSKILLS_BEFORE_AFTER__TOP_N": "1",
+    # The quarterly fixture has an empty before-interval; FR-007a is tested on its own below.
+    "DUPSKILLS_BEFORE_AFTER__REQUIRE_ACTIVE_BEFORE_INTERVALS": "false",
     # The study's corrections name real projects, absent from the fixtures.
     "DUPSKILLS_BEFORE_AFTER__LANGUAGE_OVERRIDES": "config/before_after/absent.csv",
 }
@@ -165,6 +167,24 @@ def test_us1_selection(selected):
         schema = ROOT / DICTIONARY_DIR / f"{dataset}.schema.json"
         assert validate_dataset(out / name, schema) == [], name
         assert (out / f"{name}.meta.json").exists()
+
+
+def test_us1_active_before_intervals_rule(selected):
+    # FR-007a: the quarterly fixture's before window [06-16, 08-15) has commits only in its
+    # first 30-day interval, so q1 and q2 are excluded and nothing is selected.
+    db, data, env = selected
+    env = env | {"DUPSKILLS_BEFORE_AFTER__REQUIRE_ACTIVE_BEFORE_INTERVALS": "true"}
+    assert _run("12_select_projects", db, data, env).returncode == 0
+    out = data.joinpath(*BA)
+    cands = pd.read_csv(out / "candidates.csv", keep_default_na=False).set_index("repo_full_name")
+    for name in ("fixture/q1", "fixture/q2"):
+        assert cands.loc[name, "reason"] == "inactive_before_intervals"
+        assert cands.loc[name, "status"] == "excluded"
+    adoption = pd.read_csv(out / "adoption.csv", keep_default_na=False).set_index("repo_full_name")
+    q1 = adoption.loc["fixture/q1"]
+    assert (q1["active_intervals_before"], q1["intervals_n"]) == ("1", "2")
+    summary = json.loads((out / "selection_summary.json").read_text())
+    assert summary["selected"] == 0 and summary["by_reason"]["inactive_before_intervals"] == 2
 
 
 def test_us1_rerun_is_identical_and_resumes(selected):

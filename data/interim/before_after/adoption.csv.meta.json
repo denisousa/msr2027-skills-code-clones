@@ -7,7 +7,8 @@
     "interval_days": 30,
     "min_commits_per_window": 10,
     "top_n": 10,
-    "ref": "HEAD"
+    "ref": "HEAD",
+    "require_active_before_intervals": true
   },
   "inputs": [
     {
@@ -26,5 +27,7 @@
   "counts": {
     "processed": 68,
     "selected": 4
-  }
+  },
+  "amended_at": "2026-12-11T09:58:20+00:00",
+  "amendment": "FR-007a (2026-12-11) applied to the 2026-12-10 snapshot by a one-off update: the rule was evaluated only for the 4 projects that passed every earlier rule; active_intervals_before is filled only for projects cloned on this machine"
 }

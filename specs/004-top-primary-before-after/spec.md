@@ -38,6 +38,19 @@ population, cloning, adoption, and genealogy capabilities of 001/002.
 
 ### Session 2026-12-11
 
+- Q: Should `scylladb/coodie` stay? → A (researcher): No. Its repository has 3 commits in July
+  2022, none until 2026-02-21, when a rewrite of the package started ("write a full plan to
+  rebuild the package"), and the skill was adopted 3 days later (2026-02-24). It passed the
+  lifetime rule only through the 2022 commits; its 63 before-commits fall in 4 days (0 to 44
+  clone classes), so its before window is the start of a rewrite, not a history without the skill.
+  It is removed by a general rule, FR-007a: every 30-day interval of the before window MUST hold
+  at least one commit. Before-intervals with commits: `Cosmian/kms` 5/5,
+  `hardisgroupcom/vscode-sfdx-hardis` 6/6, `SheepReaper/IHeartFiction` 6/6, `scylladb/coodie`
+  1/9. The rule was proposed after inspecting the data and MUST be reported as such. The study
+  proceeds with 3 projects (1,586 versions); the shortfall is 7. FR-007a was applied to the
+  2026-12-10 snapshot without recloning the other 64 candidates: rules stop at the first failure
+  and FR-007a comes last, so only the 4 projects that passed every earlier rule are affected.
+
 - Q: Which detector? → A (researcher): MeClonDe with the `qwen3-embedding:8b-q4_K_M` embeddings
   (`ollama-cosine`, served by a local Ollama), methods, raw code, at least 5 lines, no review. This
   replaces `char-ngram-dice`.
@@ -90,9 +103,9 @@ population, cloning, adoption, and genealogy capabilities of 001/002.
   | `Cosmian/kms` | 2026-01-17 to 2026-11-12 | 253 | 440 | 693 |
   | `hardisgroupcom/vscode-sfdx-hardis` | 2025-11-19 to 2026-11-13 | 129 | 230 | 359 |
   | `SheepReaper/IHeartFiction` | 2025-11-16 to 2026-11-10 | 182 | 352 | 534 |
-  | `scylladb/coodie` | 2025-05-30 to 2026-11-20 | 63 | 378 | 441 |
+  | `scylladb/coodie` (removed 2026-12-11, FR-007a) | 2025-05-30 to 2026-11-20 | 63 | 378 | 441 |
 
-  2,027 versions in total per threshold. Stage 12b saves them in
+  2,027 versions in total per threshold (1,586 without `scylladb/coodie`). Stage 12b saves them in
   `interim/before_after/window_commits.csv` and as one OmniCCG `--commits` list per project
   (`interim/before_after/commits/`); OmniCCG runs with these lists. `scylladb/coodie` has no
   commits between 2025-05-30 and 2026-01-24, so its before window holds only the 63 commits of
@@ -293,6 +306,10 @@ which commits are marked, by which rule, and which class changes count as agent-
   window of FR-011, not counting the adoption commit. Others are excluded with reason
   `insufficient_activity_before` or `insufficient_activity_after` (both when both fail), and their
   counts are kept. The post-hoc choice of this minimum MUST be reported as a threat to validity.
+- **FR-007a**: Every 30-day interval of the before window (the n intervals of FR-011 ending the
+  day before adoption) MUST hold at least one default-branch non-merge commit. Others are
+  excluded with reason `inactive_before_intervals`, and the number of active intervals is kept
+  (added 2026-12-11; post-hoc, MUST be reported as a threat to validity).
 - **FR-008**: Eligible projects MUST be ranked by stars (GitSkills snapshot, descending), with
   ties broken by commits in the analyzed windows and then by name; the first 10 are selected.
 - **FR-009**: With fewer than 10 eligible projects, the pipeline MUST report the shortfall and MUST
@@ -445,6 +462,7 @@ which commits are marked, by which rule, and which class changes count as agent-
   With FR-007, 4 remain: `Cosmian/kms` (Rust), `hardisgroupcom/vscode-sfdx-hardis` (TypeScript),
   `SheepReaper/IHeartFiction` (C#), and `scylladb/coodie` (Python). Two have validated labels (the
   first two), two agent-only. With 4 projects the paired test of FR-018 does not run.
+  FR-007a (2026-12-11) removes `scylladb/coodie`, leaving 3.
 - 29,812 of the 31,502 contents are still unlabeled, so the number of primary projects is a lower
   bound.
 - The comparator runs offline; no source code is sent to external services.
@@ -459,7 +477,8 @@ which commits are marked, by which rule, and which class changes count as agent-
   Windsurf, Amazon Q, matched case-insensitively. The list is a parameter and is reported.
 - Agent commits are a lower bound on agent use: many agents leave no trailer, and squash merges
   remove trailers. A skill mention does not prove that the skill was executed.
-- With only 4 projects, the evolution measures are read per project; counts are always shown
-  next to shares. Every commit is a version, so the windows of a project can hold very different
-  numbers of versions (e.g. 63 before and 378 after in `scylladb/coodie`).
+- With only 3 projects (4 before FR-007a), the evolution measures are read per project; counts
+  are always shown next to shares. Every commit is a version, so the windows of a project can
+  hold very different numbers of versions (e.g. 129 before and 230 after in
+  `hardisgroupcom/vscode-sfdx-hardis`).
 - The interrupted time series is complementary and never the main evidence.

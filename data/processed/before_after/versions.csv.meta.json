@@ -6,7 +6,7 @@
     "thresholds": [
       0.9
     ],
-    "extractor": "omniccg",
+    "extractor": "stub",
     "detector": {
       "unit": "methods",
       "normalization": "raw",
@@ -19,20 +19,19 @@
     "runs": [
       "data/interim/before_after/omniccg/Cosmian__kms/0.9",
       "data/interim/before_after/omniccg/hardisgroupcom__vscode-sfdx-hardis/0.9",
-      "data/interim/before_after/omniccg/SheepReaper__IHeartFiction/0.9",
-      "data/interim/before_after/omniccg/scylladb__coodie/0.9"
+      "data/interim/before_after/omniccg/SheepReaper__IHeartFiction/0.9"
     ]
   },
   "inputs": [
     {
       "path": "data/interim/before_after/window_commits.csv",
-      "size": 412386,
-      "sha256": "e15037cbaf3b1e18be5265bdb4bc93fb2f04500dd53d3c0a25b00b66f9b565aa"
+      "size": 319458,
+      "sha256": "36809089c6465c91beaab368e4b385fe601282a0770caa36f61429c81b2d5338"
     }
   ],
-  "started_at": "2026-12-11T01:18:49+00:00",
-  "finished_at": "2026-12-11T02:52:13+00:00",
+  "started_at": "2026-12-11T09:58:30+00:00",
+  "finished_at": "2026-12-11T09:58:35+00:00",
   "counts": {
-    "processed": 4
+    "skipped": 3
   }
 }

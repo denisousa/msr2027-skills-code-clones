@@ -9,18 +9,18 @@
   "inputs": [
     {
       "path": "data/interim/before_after/candidates.csv",
-      "size": 21429,
-      "sha256": "c16babd39a8adfc0915a6cb1f3dfb70ca5e45c16b4d6b714b12a30a3743a3c43"
+      "size": 21567,
+      "sha256": "066f1db84887bd10c2b538cef840d8d7120d60b3beddcc3721b9f9172f27d9a1"
     },
     {
       "path": "data/interim/before_after/adoption.csv",
-      "size": 18483,
-      "sha256": "faf12f34094a2bf753f85c2ce7603f352c4d3a0d5e5ffa3c03ede112d50ff90a"
+      "size": 18574,
+      "sha256": "b645a61eaea5f7ee8fbb1507123738a2f7cbfc55db782c075fab7ef2beeb0558"
     }
   ],
-  "started_at": "2026-12-11T09:18:16+00:00",
-  "finished_at": "2026-12-11T09:18:16+00:00",
+  "started_at": "2026-12-11T09:58:30+00:00",
+  "finished_at": "2026-12-11T09:58:30+00:00",
   "counts": {
-    "processed": 4
+    "processed": 3
   }
 }

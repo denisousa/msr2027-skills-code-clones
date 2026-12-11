@@ -1,15 +1,15 @@
 {
   "packed_by": "experiments/before_after_exploratory/pack_inputs.py",
-  "packed_at": "2026-12-11T09:37:09+00:00",
+  "packed_at": "2026-12-11T10:00:25+00:00",
   "format": "xz (lzma preset 9e)",
   "original": {
     "path": "data/processed/before_after/observations.jsonl",
-    "size": 407836070,
-    "sha256": "17672aa3b826031472c826a3e3fc047eb2eaf97aa8be3fc2130bf5fa18699e2c"
+    "size": 368955154,
+    "sha256": "761fd33a0d6ede5f604ee1010a6185ca0d4bfae2523ad8e441b19943001a89b7"
   },
   "packed": {
-    "size": 2032132,
-    "sha256": "df5e564fedb3e947cc4dcf6fa87a0b81e38c7796cf5b36f45697aca4734e2737"
+    "size": 1822640,
+    "sha256": "9662656c7ffbada0c39ec244383d15aef8996419750c4eecfa63b53e7c2a7497"
   },
   "original_provenance": "data/processed/before_after/observations.jsonl.meta.json"
 }

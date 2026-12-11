@@ -2,14 +2,15 @@
   "cutoff": "2026-11-24T00:00:00+00:00",
   "top_n": 10,
   "listed": 68,
-  "eligible": 4,
-  "selected": 4,
-  "shortfall": 6,
+  "eligible": 3,
+  "selected": 3,
+  "shortfall": 7,
   "by_status": {
-    "excluded": 64,
-    "selected": 4
+    "excluded": 65,
+    "selected": 3
   },
   "by_reason": {
+    "inactive_before_intervals": 1,
     "insufficient_activity_after": 1,
     "insufficient_activity_before": 1,
     "insufficient_before_history": 35,

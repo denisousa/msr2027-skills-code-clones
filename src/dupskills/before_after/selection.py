@@ -3,7 +3,8 @@
 The candidates are the projects holding a copy named exactly `SKILL.md` of a skill that 005 kept;
 a copy of a skill excluded only as a near-duplicate joins through its group's representative
 (005 FR-012). Rules run in a fixed order; the first failure is the reason and the rules after it
-stay empty, except the two activity rules, which are evaluated together (FR-007).
+stay empty, except the two activity rules, which are evaluated together (FR-007). The last rule
+(FR-007a, 2026-12-11) asks for commits in every 30-day interval of the before window.
 """
 
 import hashlib
@@ -25,6 +26,7 @@ RULES = [
     ("rule_full_interval", "no_full_interval"),
     ("rule_activity_before", "insufficient_activity_before"),
     ("rule_activity_after", "insufficient_activity_after"),
+    ("rule_active_intervals_before", "inactive_before_intervals"),
 ]
 RULE_COLUMNS = [rule for rule, _ in RULES]
 CANDIDATE_COLUMNS = [
@@ -142,7 +144,9 @@ def pin_inputs(paths: list[Path], dest: Path) -> dict[str, dict[str, str]]:
     return pinned
 
 
-def _outcomes(cand: pd.Series, fact: pd.Series, min_commits: int) -> dict[str, bool]:
+def _outcomes(
+    cand: pd.Series, fact: pd.Series, min_commits: int, active_intervals: bool
+) -> dict[str, bool]:
     """Every rule's outcome for one project, in order; later rules may be unevaluable."""
     known = bool(fact["adoption_sha"])
     return {
@@ -156,18 +160,31 @@ def _outcomes(cand: pd.Series, fact: pd.Series, min_commits: int) -> dict[str, b
         "rule_full_interval": known and int(fact["intervals_n"]) >= 1,
         "rule_activity_before": known and int(fact["commits_before"]) >= min_commits,
         "rule_activity_after": known and int(fact["commits_after"]) >= min_commits,
+        "rule_active_intervals_before": known
+        and (
+            not active_intervals or int(fact["active_intervals_before"]) >= int(fact["intervals_n"])
+        ),
     }
 
 
-def apply_rules(candidates: pd.DataFrame, facts: pd.DataFrame, min_commits: int) -> pd.DataFrame:
-    """Fill the `rule_*` columns, `reason` and `status` (`eligible` or `excluded`)."""
+def apply_rules(
+    candidates: pd.DataFrame,
+    facts: pd.DataFrame,
+    min_commits: int,
+    active_intervals: bool = True,
+) -> pd.DataFrame:
+    """Fill the `rule_*` columns, `reason` and `status` (`eligible` or `excluded`).
+
+    `active_intervals=False` passes FR-007a without checking it (the 2026-12-10 selection).
+    """
     facts = facts.set_index("repo_full_name")
     out = candidates.copy()
     for rule in RULE_COLUMNS:
         out[rule] = out[rule].astype(object) if rule in out else ""
     out["status"], out["reason"] = "excluded", ""
     for i, cand in out.iterrows():
-        outcomes = _outcomes(cand, facts.loc[cand["repo_full_name"]], min_commits)
+        fact = facts.loc[cand["repo_full_name"]]
+        outcomes = _outcomes(cand, fact, min_commits, active_intervals)
         evaluated, reasons = {}, []
         for rule, reason in RULES:
             evaluated[rule] = outcomes[rule]

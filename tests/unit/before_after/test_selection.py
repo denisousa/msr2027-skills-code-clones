@@ -32,6 +32,7 @@ def _facts(rows):
         "intervals_n": 5,
         "commits_before": 20,
         "commits_after": 20,
+        "active_intervals_before": 5,
     }
     return pd.DataFrame([base | r for r in rows])
 
@@ -79,11 +80,19 @@ def test_activity_rules_report_both_windows():
         ({"language": "Go", "language_code": ""}, {}, "unsupported_language"),
         ({}, {"adoption_sha": ""}, "adoption_unknown"),
         ({}, {"intervals_n": 0, "skill_age_days": 20.0}, "no_full_interval"),
+        ({}, {"active_intervals_before": 1}, "inactive_before_intervals"),
     ],
 )
 def test_exclusions(cand, fact, reason):
     out = _rules([{"repo_full_name": "a/x"} | cand], [{"repo_full_name": "a/x"} | fact])
     assert out.loc["a/x", "reason"] == reason and out.loc["a/x", "status"] == "excluded"
+
+
+def test_active_intervals_rule_can_be_switched_off():
+    facts = _facts([{"repo_full_name": "a/x", "active_intervals_before": 1}])
+    out = apply_rules(_candidates([{"repo_full_name": "a/x"}]), facts, 10, active_intervals=False)
+    row = out.set_index("repo_full_name").loc["a/x"]
+    assert row["rule_active_intervals_before"] is True and row["status"] == "eligible"
 
 
 def test_unreachable_leaves_every_later_rule_empty():

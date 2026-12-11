@@ -941,6 +941,11 @@ DATASETS: dict[str, tuple[str, list[Field]]] = {
                 "Commits after >= minimum (FR-007); empty when not evaluated",
             ),
             (
+                "rule_active_intervals_before",
+                "boolean",
+                "Commits in every 30-day before-interval (FR-007a); empty when not evaluated",
+            ),
+            (
                 "status",
                 "string",
                 "`listed` (stage 10), then `selected`, `eligible_not_selected` or `excluded`",
@@ -991,6 +996,11 @@ DATASETS: dict[str, tuple[str, list[Field]]] = {
                 "later_events",
                 "string",
                 "`;`-joined `kind:item_id:sha7:date` (added, renamed, removed) up to the cut-off",
+            ),
+            (
+                "active_intervals_before",
+                "integer",
+                "Before-intervals with a non-merge commit (FR-007a); must equal `intervals_n`",
             ),
         ],
     ),

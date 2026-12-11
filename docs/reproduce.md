@@ -115,7 +115,8 @@ window, and the top 10 by stars.
 - Stage 11 exits with code 2 when some project cannot be cloned; rerunning retries only those.
 - Stage 12 finds the adoption (earliest primary-skill commit before the cut-off), the windows
   and commit counts, then applies the rules in order: reachable, not a fork, has source, language
-  supported by MeClonDe, adoption known, lifetime, at least one full interval, activity. The
+  supported by MeClonDe, adoption known, lifetime, at least one full interval, activity, and
+  commits in every before-interval (FR-007a, `require_active_before_intervals`). The
   summary reports the counts per reason and the shortfall below 10; no rule is relaxed.
 - Stage 10 applies the main-language corrections of `config/before_after/language_overrides.csv`.
 - Stage 12b lists every commit OmniCCG analyzes in the selected projects' windows (merges

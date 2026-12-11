@@ -87,6 +87,26 @@ def count_window_commits(
     return before, after
 
 
+def active_intervals_before(
+    repo: Repo, ref: str, bounds: WindowBounds, adoption_sha: str, interval_days: int
+) -> int:
+    """Before-intervals with at least one non-merge commit (FR-007a, amended 2026-12-11).
+
+    The n intervals are the analyzed ones, [since_date + i·interval, since_date + (i+1)·interval)
+    in UTC dates, so the last one ends the day before the adoption day. The adoption commit and
+    commits on the adoption day are not counted (OmniCCG puts them after, research R3).
+    """
+    n = bounds.intervals_n
+    active = set()
+    for sha, when in non_merge_commits(repo, ref):
+        if sha == adoption_sha:
+            continue
+        i = (when.date() - bounds.since_date).days // interval_days
+        if 0 <= i < n:
+            active.add(i)
+    return len(active)
+
+
 def same_day_pre_adoption(repo: Repo, ref: str, adoption_at: datetime, adoption_sha: str) -> int:
     """Commits on the UTC adoption day before adoption; OmniCCG puts them after (research R3)."""
     adoption = to_utc(adoption_at)
@@ -181,6 +201,7 @@ ADOPTION_COLUMNS = [
     "commits_after",
     "same_day_pre_adoption_commits",
     "later_events",
+    "active_intervals_before",
 ]
 
 
@@ -216,6 +237,9 @@ def adoption_row(
         "commits_after": after,
         "same_day_pre_adoption_commits": same_day_pre_adoption(
             repo, ref, adoption, found["adoption_sha"]
+        ),
+        "active_intervals_before": active_intervals_before(
+            repo, ref, bounds, found["adoption_sha"], interval_days
         ),
     }
 

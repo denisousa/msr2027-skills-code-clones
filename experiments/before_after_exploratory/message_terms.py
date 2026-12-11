@@ -1,9 +1,10 @@
 """Table 3: the skill duplication terms (config/heuristics/skill_terms_v1.yaml) applied to the
-full commit messages of the symmetric windows. The adoption commit (point 0) is flagged."""
+full commit messages of the symmetric windows: k commits before (points -k..-1) and k after
+(points 1..k). The adoption commit (point 0) is counted apart."""
 
 import collections
 
-from common import INTERIM, ROOT, read_jsonl, symmetric_k, window_of, write_rows
+from common import INTERIM, ROOT, message_window_of, read_jsonl, symmetric_k, write_rows
 
 from dupskills.heuristics import find_hits, load_terms, match_text
 
@@ -13,15 +14,16 @@ stats = collections.defaultdict(collections.Counter)
 hits = []
 for r in read_jsonl(INTERIM / "window_commit_messages.jsonl"):
     repo, point = r["repo_full_name"], r["point_index"]
-    w = window_of(point, K[repo])
+    w = message_window_of(point, K[repo])
     if w is None:
         continue
-    s = stats[(repo, w)]
-    s["commits"] += 1
+    adoption = w == "adoption"
+    s = stats[(repo, "after" if adoption else w)]
+    if not adoption:
+        s["commits"] += 1
     m = match_text(TERMS, {"message": r["message"]})
     if not m.terms:
         continue
-    adoption = point == 0
     s["adoption_match" if adoption else m.strength] += 1
     hits.append(
         {

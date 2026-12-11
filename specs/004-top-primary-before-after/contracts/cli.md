@@ -40,6 +40,7 @@ before_after:
   interval_days: 30                   # FR-012
   top_n: 10                           # FR-008
   min_commits_per_window: 10          # FR-007
+  require_active_before_intervals: true  # FR-007a; false = the 2026-12-10 selection
   main_threshold: 0.90                # FR-013a, amended 2026-12-11
   sensitivity_thresholds: []          # no sensitivity runs
   detector:

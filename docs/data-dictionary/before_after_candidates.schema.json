@@ -107,6 +107,11 @@
       "description": "Commits after >= minimum (FR-007); empty when not evaluated"
     },
     {
+      "name": "rule_active_intervals_before",
+      "type": "boolean",
+      "description": "Commits in every 30-day before-interval (FR-007a); empty when not evaluated"
+    },
+    {
       "name": "status",
       "type": "string",
       "description": "`listed` (stage 10), then `selected`, `eligible_not_selected` or `excluded`"
