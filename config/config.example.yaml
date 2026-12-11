@@ -69,12 +69,17 @@ before_after:                                          # feature 004
   interval_days: 30                                    # FR-012
   top_n: 10                                            # FR-008
   min_commits_per_window: 10                           # FR-007
-  main_threshold: 0.598                                # FR-013a
-  sensitivity_thresholds: [0.4676, 0.75]
+  # FR-013a (decision of 2026-12-11): qwen3 embeddings on raw methods, no review, with an
+  # explicit high threshold for precision; the calibrated 0.7441 put 83-94% of the methods in
+  # clone classes in a pilot (docs/handover.md). No sensitivity runs.
+  main_threshold: 0.90
+  sensitivity_thresholds: []
   detector:
     unit: methods
     normalization: raw
-    comparator: char-ngram-dice
+    comparator: ollama-cosine
+    ollama_model: qwen3-embedding:8b-q4_K_M
+    threshold_source: explicit                         # 0.90 is not a calibrated value
     min_lines: 5
     review: none
   precision_sample:

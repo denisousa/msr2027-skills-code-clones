@@ -1,14 +1,17 @@
 # Handover — feature 004 (antes/depois da adoção de skills primary)
 
-Última atualização: 2026-12-10. Branch: `main`.
+Última atualização: 2026-12-11. Branch: `main`.
 Spec: `specs/004-top-primary-before-after/` (leia `spec.md`, seção *Clarifications*, sessão
 2026-12-10, para todas as decisões abaixo).
 
 ## Onde paramos
 
-- Fases 1–3 da spec 004 concluídas (tasks T001–T023a). A seleção rodou nos dados reais.
-- Estágio 12b gerou a lista de todos os commits que entram no experimento. **Próximo passo:
-  fase 4, script 14 (T024–T028)**, que ainda não existe.
+- Fases 1–3 concluídas. Fase 4 implementada em 2026-12-11 (T024–T028, adaptada ao `--commits`):
+  `scripts/14_extract_genealogies.py`, `src/dupskills/before_after/genealogies.py`, modo
+  `selection="commits"` no adaptador e esquemas `before_after_versions`/`_observations`.
+- Execução real do estágio 14 iniciada em 2026-12-11 (qwen3, limiar 0,90). Saídas por projeto em
+  `data/interim/before_after/omniccg/<slug>/0.9/`; log em `.../omniccg/run.log`. Um projeto
+  terminado é pulado ao rodar de novo (`--rebuild` refaz).
 
 ## Decisões tomadas (não reabrir sem o pesquisador)
 
@@ -29,8 +32,11 @@ Spec: `specs/004-top-primary-before-after/` (leia `spec.md`, seção *Clarificat
    OmniCCG recebe a lista explícita com `--commits` (OmniCCG spec 017, já no GitHub).
 4. **Só a linguagem principal, só métodos.** IHeartFiction estava como JavaScript no GitSkills,
    mas é C#; a correção está em `config/before_after/language_overrides.csv`.
-5. Detector: MeClonDe via OmniCCG, `char-ngram-dice`, métodos, código cru, ≥ 5 linhas, sem
-   revisão. Limiares 0.598 (principal), 0.4676 e 0.75. Não precisa de Ollama.
+5. **Detector (2026-12-11, substitui `char-ngram-dice`)**: MeClonDe via OmniCCG, `ollama-cosine`
+   com `qwen3-embedding:8b-q4_K_M` (Ollama local), métodos, código cru, ≥ 5 linhas, sem revisão,
+   **limiar explícito 0,90**, sem rodadas de sensibilidade. Motivo: o pesquisador quer menos
+   falsos positivos; no piloto o limiar calibrado 0,7441 punha 83–94% dos métodos em clones. Ver
+   spec 004, *Clarifications*, sessão 2026-12-11.
 
 ## Arquivos versionados de `data/` (adicionados com `git add -f`)
 
@@ -55,22 +61,27 @@ GitSkills (44 GB) não é necessário para continuar.
    ```
 
 5. Conferir: `uv run pytest -q` (249 passaram, 1 pulado, em 2026-12-10).
+6. Ollama com o modelo: `ollama pull qwen3-embedding:8b-q4_K_M` (digest `64b93349…`), servindo
+   em `localhost:11434`. Nesta máquina (cota do home cheia): binário em `/scratch0/dsousa/ollama`,
+   iniciado com `OLLAMA_MODELS=/scratch0/dsousa/ollama/models ollama serve`; cache do uv em
+   `/scratch0/dsousa/.uv` (`UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`).
+7. `GITHUB_TOKEN` em `.env` (o OmniCCG consulta a API do GitHub para o autor de cada commit e
+   para se a consulta falhar).
 
 ## Próximos passos
 
-1. **Fase 4 (T024–T028)**: script 14 roda o OmniCCG por projeto × limiar com
-   `--commits <lista>`; o adaptador (`src/dupskills/genealogy/`) ainda só aceita
-   `since/until/every_days` e precisa do campo `commits` no `GenealogyRequest`. Gera
-   `versions.csv` e `observations.jsonl`.
-2. Atualizar trechos da spec 004 que ainda descrevem a amostragem de 30 dias:
-   `data-model.md` ("Analyzed Version"), `contracts/genealogy-adapter-meclonde.md`
-   (invocação) e `research.md` R9 (propagação tardia agora pode ser medida por commit).
-3. Amostra de pares para rotulação manual da precisão (FR-013b, script 15).
+1. Conferir o fim do estágio 14 (`processed/before_after/versions.csv`: todos `analyzed`).
+2. Atualizar trechos da spec 004 que ainda descrevem amostragem de 30 dias e os limiares antigos:
+   `plan.md`, `data-model.md` ("Analyzed Version"), `contracts/genealogy-adapter-meclonde.md`,
+   `contracts/cli.md`, `research.md` (R4, R9 e as faixas da amostra de precisão).
+3. Redefinir a amostra de precisão (FR-013b, script 15): sem rodadas de sensibilidade, as faixas
+   [0,4676, 0,598, 0,75] não se aplicam; amostrar os pares da rodada 0,90.
 4. Fases 5–7: métricas, evolução, comparação e figuras (scripts 13, 15–19).
 
 ## Pontos de atenção (já aceitos pelo pesquisador)
 
-- Custo: ~2.027 versões × 3 limiares ≈ 6.000 detecções.
+- Custo: 2.027 versões × 1 limiar.
+- Limiar 0,90 não é calibrado; o MeClonDe não validou limiares para Rust e TypeScript.
 - `scylladb/coodie`: 8 dos 9 meses antes da adoção sem commits; janela "antes" = 63 commits.
 - IHeartFiction: arquivos `.razor` não são divididos em métodos pelo MeClonDe (limitação).
 - Hashes completos nas listas: um force-push nos projetos faria commits virarem `not found`.

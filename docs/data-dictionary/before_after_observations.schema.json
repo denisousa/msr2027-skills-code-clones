@@ -1,0 +1,145 @@
+{
+  "description": "Clone genealogy observations of every window commit, one row per clone class x version and threshold (processed/before_after/observations.jsonl, stage 14).",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "genealogy_id",
+      "type": "string",
+      "description": "Genealogy id, stable within the repository"
+    },
+    {
+      "name": "lineage_id",
+      "type": "string",
+      "description": "Lineage id inside the genealogy (after splits)"
+    },
+    {
+      "name": "clone_class_id",
+      "type": "string",
+      "description": "Clone class at this version; empty for `dead` rows"
+    },
+    {
+      "name": "version_sha",
+      "type": "string",
+      "description": "Analyzed version (alias of 001's `merge_sha`)"
+    },
+    {
+      "name": "committed_at",
+      "type": "string",
+      "description": "Committer timestamp, ISO 8601 with offset"
+    },
+    {
+      "name": "committed_date",
+      "type": "string",
+      "description": "Date part of `committed_at`"
+    },
+    {
+      "name": "committed_time",
+      "type": "string",
+      "description": "Time part of `committed_at`"
+    },
+    {
+      "name": "timezone",
+      "type": "string",
+      "description": "UTC offset of `committed_at`"
+    },
+    {
+      "name": "committed_at_source",
+      "type": "string",
+      "description": "`omniccg` (`version@date`) or `git` (expanded unchanged versions, stub)"
+    },
+    {
+      "name": "commit_author",
+      "type": "string",
+      "description": "Author of the version's commit"
+    },
+    {
+      "name": "change_pattern",
+      "type": "string",
+      "description": "`none` (origin), `same`, `consistent`, `inconsistent`"
+    },
+    {
+      "name": "evolution_pattern",
+      "type": "string",
+      "description": "`none` (origin), `same`, `addition`, `subtraction`"
+    },
+    {
+      "name": "state",
+      "type": "string",
+      "description": "`born`, `alive`, or `dead` (lineage absent from this version)"
+    },
+    {
+      "name": "fragments",
+      "type": "array",
+      "description": "Clone fragments `{file, start_line, end_line, function}`"
+    },
+    {
+      "name": "n_fragments",
+      "type": "integer",
+      "description": "Number of fragments"
+    },
+    {
+      "name": "birth_type",
+      "type": "string",
+      "description": "OmniCCG birth label on a lineage's first version, else empty"
+    },
+    {
+      "name": "death_type",
+      "type": "string",
+      "description": "OmniCCG death label on `dead` rows, else empty"
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "description": "OmniCCG language code, e.g. `py`"
+    },
+    {
+      "name": "detector_config_hash",
+      "type": "string",
+      "description": "Hash of the detector/OmniCCG configuration"
+    },
+    {
+      "name": "extractor",
+      "type": "string",
+      "description": "`stub` or `omniccg`"
+    },
+    {
+      "name": "quarter",
+      "type": "string",
+      "description": "Empty (feature 004 has no periods)"
+    },
+    {
+      "name": "selection",
+      "type": "string",
+      "description": "`commits`: OmniCCG analyzed the explicit list of versions"
+    },
+    {
+      "name": "detector",
+      "type": "string",
+      "description": "Clone detector, `meclonde`"
+    },
+    {
+      "name": "death_label",
+      "type": "string",
+      "description": "The lineage's OmniCCG death label; `None` while alive"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "description": "MeClonDe acceptance threshold of the run"
+    },
+    {
+      "name": "window",
+      "type": "string",
+      "description": "`before` or `after` the adoption commit"
+    },
+    {
+      "name": "point_index",
+      "type": "integer",
+      "description": "Commits from adoption: -k..-1 before, 0 = adoption"
+    }
+  ]
+}

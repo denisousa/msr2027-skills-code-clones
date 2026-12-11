@@ -36,6 +36,22 @@ population, cloning, adoption, and genealogy capabilities of 001/002.
   after adoption) and `MelbourneDeveloper/dart_node` (1) are removed. The rule that expresses this
   (at least 10 commits per window, FR-007) was proposed after inspecting the data.
 
+### Session 2026-12-11
+
+- Q: Which detector? → A (researcher): MeClonDe with the `qwen3-embedding:8b-q4_K_M` embeddings
+  (`ollama-cosine`, served by a local Ollama), methods, raw code, at least 5 lines, no review. This
+  replaces `char-ngram-dice`.
+- Q: Which threshold? → A (researcher): a high, explicit threshold, 0.90, for precision ("more
+  assertive, fewer errors"). Evidence from a pilot on the HEAD of `scylladb/coodie` (590 methods)
+  and `SheepReaper/IHeartFiction` (829): the calibrated 0.7441 put 94% and 83% of the methods in
+  clone classes (largest classes 483 and 235); 0.90 put 60% and 40% (largest 12 and 46). Pairs at
+  0.74-0.86 were methods on the same topic or with the same signature rather than duplicated
+  code. 0.90 is not a calibrated value and MeClonDe's thresholds were not validated for Rust or
+  TypeScript. No sensitivity runs. Pairs that share a signature (e.g., an abstract method and its
+  implementation) still score above 0.90; the precision sample (FR-013b) MUST measure this.
+- Q: How are the window commits analyzed? → A: OmniCCG `--commits` with the list of stage 12b
+  (`user_settings.commits`); stage 14 writes `versions.csv` and `observations.jsonl`.
+
 ### Session 2026-12-10
 
 - Q: Can the genealogy show whether the skills led to better clone management, beyond clone
@@ -297,16 +313,15 @@ which commits are marked, by which rule, and which class changes count as agent-
 - **FR-013**: Each project MUST be analyzed in its main programming language, whichever it is,
   and only in that language. The main language is GitSkills' unless the researcher corrects it
   from the project's code; each correction MUST be recorded with its evidence and reported.
-  Clone detection MUST use MeClonDe through OmniCCG with the `char-ngram-dice` comparator
-  (character 3-grams), methods, raw code, at least 5 lines, and no review step, with the same
-  settings for all projects. OmniCCG MUST first accept Rust and TypeScript, which MeClonDe itself
+  Clone detection MUST use MeClonDe through OmniCCG with the `ollama-cosine` comparator and the
+  `qwen3-embedding:8b-q4_K_M` model (amended 2026-12-11; was `char-ngram-dice`), methods, raw
+  code, at least 5 lines, and no review step, with the same settings for all projects. OmniCCG MUST first accept Rust and TypeScript, which MeClonDe itself
   can split into methods; this is a prerequisite handled in the OmniCCG repository, without editing
   its vendored MeClonDe copy. TypeScript arrow functions are not extracted by MeClonDe, and this
   MUST be reported as a limitation.
-- **FR-013a**: The main threshold MUST be 0.598, MeClonDe's calibrated structural threshold for
-  this comparator on raw code. Results MUST be repeated with 0.4676 (calibrated functional) and
-  0.75, reporting whether each direction of change holds. The thresholds MUST NOT be changed after
-  seeing before/after results.
+- **FR-013a**: The threshold MUST be 0.90, explicit (amended 2026-12-11; was 0.598 with
+  sensitivity runs at 0.4676 and 0.75). There are no sensitivity runs. The threshold MUST NOT be
+  changed after seeing before/after results.
 - **FR-013b**: Before the main analysis, a human MUST label a fixed-seed sample of detected clone
   pairs per project, kept separate from the detections, and the estimated precision MUST be
   reported. The share of methods in clone classes and the largest class size MUST be reported too.

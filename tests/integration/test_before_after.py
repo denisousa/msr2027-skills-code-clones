@@ -183,3 +183,50 @@ def test_missing_curation_is_fatal(gitskills_db, tmp_path):
     result = run_script("10_list_primary_projects", gitskills_db, tmp_path / "data")
     assert result.returncode == 1
     assert "8_curate_primary_skills" in result.stderr
+
+
+# ------------------------------------------------------------------ stage 14 (US2, T028)
+
+FAKE_OMNICCG = ROOT / "tests" / "fixtures" / "omniccg_meclonde" / "fake_omniccg.py"
+
+
+def test_us2_genealogies_with_stub(selected):
+    db, data, env = selected
+    assert _run("12b_list_window_commits", db, data, env).returncode == 0
+    result = run_script("14_extract_genealogies", db, data, "--extractor", "stub", **env)
+    assert result.returncode == 0, result.stderr
+    commits = pd.read_csv(data.joinpath(*BA, "window_commits.csv"), keep_default_na=False)
+    processed = data / "processed" / "before_after"
+    versions = pd.read_csv(processed / "versions.csv", keep_default_na=False)
+    # Every window commit is one analyzed version of the (single) threshold, in history order.
+    assert list(versions["version_sha"]) == list(commits["sha"])
+    assert set(versions["status"]) == {"analyzed"}
+    assert set(versions["threshold"]) == {0.90}
+    observations = [json.loads(line) for line in (processed / "observations.jsonl").open()]
+    assert observations and {o["window"] for o in observations} <= {"before", "after"}
+    by_sha = commits.set_index("sha")
+    for o in observations:
+        assert o["point_index"] == by_sha.at[o["version_sha"], "point_index"]
+        assert o["threshold"] == 0.90 and o["selection"] == "commits"
+    assert (processed / "versions.csv.meta.json").exists()
+
+    # A finished run is skipped; the joined outputs do not change.
+    before = _digest(processed / "versions.csv")
+    again = run_script("14_extract_genealogies", db, data, "--extractor", "stub", **env)
+    assert again.returncode == 0 and "skipped=1" in again.stderr
+    assert _digest(processed / "versions.csv") == before
+
+
+def test_us2_failed_run_is_recorded(selected):
+    db, data, env = selected
+    assert _run("12b_list_window_commits", db, data, env).returncode == 0
+    env = env | {
+        "DUPSKILLS_BEFORE_AFTER__OMNICCG_BIN": str(FAKE_OMNICCG),
+        "FAKE_OMNICCG_FAIL": "1",
+    }
+    result = run_script("14_extract_genealogies", db, data, "--extractor", "omniccg", **env)
+    assert result.returncode == 2, result.stderr
+    versions = pd.read_csv(data / "processed" / "before_after" / "versions.csv")
+    assert set(versions["status"]) == {"failed"}
+    failures = pd.read_csv(data.joinpath(*BA, "failures.csv"))
+    assert any("exit 3" in r for r in failures["reason"])

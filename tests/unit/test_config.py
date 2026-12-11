@@ -82,8 +82,10 @@ def test_before_after_section():
     ba = load_settings(EXAMPLE).before_after
     assert ba.cutoff.isoformat() == "2026-11-24T00:00:00+00:00"
     assert ba.interval_days == 30 and ba.top_n == 10 and ba.min_commits_per_window == 10
-    assert ba.thresholds == [0.598, 0.4676, 0.75]
-    assert ba.detector.comparator == "char-ngram-dice" and ba.detector.min_lines == 5
+    assert ba.thresholds == [0.90]
+    assert ba.detector.comparator == "ollama-cosine" and ba.detector.min_lines == 5
+    assert ba.detector.ollama_model == "qwen3-embedding:8b-q4_K_M"
+    assert ba.detector.threshold_source == "explicit"
     assert "Amazon Q" in ba.agent_trailers.names
 
 
@@ -102,7 +104,7 @@ def test_before_after_rejects_duplicated_threshold(tmp_path):
     config = tmp_path / "config.yaml"
     config.write_text(
         EXAMPLE.read_text().replace(
-            "sensitivity_thresholds: [0.4676, 0.75]", "sensitivity_thresholds: [0.598, 0.75]"
+            "sensitivity_thresholds: []", "sensitivity_thresholds: [0.90, 0.75]"
         )
     )
     with pytest.raises(ValidationError):

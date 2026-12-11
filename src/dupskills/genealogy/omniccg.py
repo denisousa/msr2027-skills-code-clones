@@ -4,9 +4,10 @@ Runs `omniccg --config <file>` and parses `githistory.txt`, `ccg_data.xml`, and
 `ccg_metrics.xml` into adapter observations. Two modes:
 
 - 002: NiCad with `since`/`until`/`period` (contracts/genealogy-adapter-period.md);
-- 004: MeClonDe with `since`/`until`/`every_days` (OmniCCG commit 7342c36+), which also keeps
-  each lineage's death label, the per-version `meclonde-pairs-<sha7>.json` files and the
-  MeClonDe version (contracts/genealogy-adapter-meclonde.md).
+- 004: MeClonDe with `since`/`until`/`every_days` (OmniCCG commit 7342c36+), or with the
+  explicit list of versions (`user_settings.commits`, OmniCCG spec 017), which also keeps each
+  lineage's death label, the per-version `meclonde-pairs-<sha7>.json` files and the MeClonDe
+  version, threshold and embedding model (contracts/genealogy-adapter-meclonde.md).
 """
 
 import importlib.util
@@ -74,24 +75,42 @@ def omniccg_version(binary: str = "omniccg") -> str:
 # --------------------------------------------------------------------------- parsers
 
 
-def parse_githistory(path: Path) -> list[tuple[str, str]]:
-    """`(period_label, sha7)` for each selected commit, in analysis order."""
+def parse_githistory(path: Path, labeled: bool = True) -> list[tuple[str, str]]:
+    """`(period_label, sha7)` for each selected commit, in analysis order.
+
+    With `--commits` OmniCCG writes no period label (`labeled=False`): the line starts with the
+    SHA, and the label is left empty.
+    """
     pairs = []
     for line in path.read_text(encoding="utf-8").splitlines():
         parts = line.split()
-        if len(parts) >= 2:
+        if labeled and len(parts) >= 2:
             pairs.append((parts[0], parts[1]))
+        elif not labeled and parts:
+            pairs.append(("", parts[0]))
     return pairs
 
 
 def parse_meclonde_record(path: Path) -> dict[str, str]:
-    """MeClonDe version and vendored commit from OmniCCG's `meclonde-settings.json`."""
+    """MeClonDe version, vendored commit, threshold (and its source) and embedding model from
+    OmniCCG's `meclonde-settings.json`; empty strings for what the record lacks."""
+    keys = ("meclonde_version", "meclonde_vendored_commit", "meclonde_threshold",
+            "threshold_source", "embedding_model", "embedding_digest")  # fmt: skip
     if not path.exists():
-        return {"meclonde_version": "", "meclonde_vendored_commit": ""}
+        return dict.fromkeys(keys, "")
     record = json.loads(path.read_text(encoding="utf-8"))
+    provenance = record.get("threshold_provenance") or {}
+    model = record.get("embedding_model") or {}
+    threshold = record.get("threshold")
     return {
         "meclonde_version": str(record.get("meclonde_version") or ""),
         "meclonde_vendored_commit": str(record.get("vendored_commit") or ""),
+        "meclonde_threshold": "" if threshold is None else repr(float(threshold)),
+        "threshold_source": str(provenance.get("source") or "")
+        if isinstance(provenance, dict)
+        else "",
+        "embedding_model": str(model.get("name") or ""),
+        "embedding_digest": str(model.get("digest") or ""),
     }
 
 
@@ -278,7 +297,14 @@ class OmniCCGExtractor:
     def config(self, request: GenealogyRequest) -> dict:
         # Absolute paths: OmniCCG runs NiCad from NiCad's own directory.
         work = Path(request.work_dir).resolve()
-        if request.is_meclonde:
+        if request.is_meclonde and request.selection == "commits":
+            user = {
+                "commits": list(request.versions),
+                "language": request.language,
+                "clone_detector": "meclonde",
+                "merge_commit": False,
+            }
+        elif request.is_meclonde:
             user = {
                 "since": request.since.isoformat(),
                 "until": request.until.isoformat(),
@@ -308,6 +334,12 @@ class OmniCCGExtractor:
 
     def _check_mode(self, request: GenealogyRequest) -> None:
         repo_name = request.repo_full_name
+        if request.is_meclonde and request.selection == "commits":
+            if not request.versions:
+                raise GenealogyError(repo_name, "", "MeClonDe runs with commits need versions")
+            if "--commits" not in _help(self.binary):
+                raise GenealogyError(repo_name, "", "installed OmniCCG lacks --commits")
+            return
         if request.is_meclonde:
             if request.selection != "every_days" or not request.every_days or not request.since:
                 raise GenealogyError(repo_name, "", "MeClonDe runs need since and every_days")
@@ -318,6 +350,23 @@ class OmniCCGExtractor:
             raise GenealogyError(repo_name, "", "this pipeline runs OmniCCG with --period only")
         if "--period" not in _help(self.binary):
             raise GenealogyError(repo_name, "", "installed OmniCCG lacks --period")
+
+    def _check_threshold(self, request: GenealogyRequest) -> None:
+        """The threshold MeClonDe used must be the request's (a calibrated one is not sent)."""
+        expected, used = request.detector.threshold, self.provenance.get("meclonde_threshold")
+        if expected is None or not used:
+            return
+        if abs(float(used) - expected) > 1e-9:
+            raise GenealogyError(
+                request.repo_full_name, "", f"MeClonDe used threshold {used}, expected {expected}"
+            )
+        source = request.detector.threshold_source
+        if source and self.provenance.get("threshold_source") not in ("", source):
+            raise GenealogyError(
+                request.repo_full_name,
+                "",
+                f"threshold source {self.provenance['threshold_source']}, expected {source}",
+            )
 
     def extract(self, request: GenealogyRequest) -> list[dict]:
         self._reset()
@@ -349,7 +398,7 @@ class OmniCCGExtractor:
             raise GenealogyError(repo_name, "", f"omniccg exit {proc.returncode}: {tail}")
 
         base = work / "work" / Path(request.repo_path).name
-        history = parse_githistory(base / "githistory.txt")
+        history = parse_githistory(base / "githistory.txt", labeled=request.selection != "commits")
         self.analyzed = history
         if [sha7 for _, sha7 in history] != [v[:7] for v in request.versions]:
             raise GenealogyError(repo_name, "", "OmniCCG versions differ from the pipeline replica")
@@ -357,6 +406,7 @@ class OmniCCGExtractor:
         if request.is_meclonde:
             self.pair_files = pair_files(base / "aggregated_results")
             self.provenance |= parse_meclonde_record(output / "meclonde-settings.json")
+            self._check_threshold(request)
 
         data = output / "ccg_data.xml"
         if not data.exists():

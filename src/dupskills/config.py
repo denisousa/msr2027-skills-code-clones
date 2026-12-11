@@ -90,13 +90,21 @@ class Curation(BaseModel):
 
 
 class DetectorSettings(BaseModel):
-    """MeClonDe settings shared by every threshold run (feature 004, research R4)."""
+    """MeClonDe settings shared by every threshold run (feature 004, research R4).
+
+    Defaults (decision of 2026-12-11): methods, raw code, the `qwen3-embedding:8b-q4_K_M`
+    embeddings served by Ollama, no review, and an explicit threshold. With
+    `threshold_source: calibrated` the main threshold must be MeClonDe's calibrated value; it is
+    not sent to OmniCCG, which then checks the model digest it was calibrated on.
+    """
 
     unit: Literal["methods", "files"] = "methods"
     normalization: str = "raw"
-    comparator: str = "char-ngram-dice"
+    comparator: str = "ollama-cosine"
     min_lines: int = Field(default=5, gt=0)
     review: Literal["none"] = "none"
+    ollama_model: str | None = "qwen3-embedding:8b-q4_K_M"
+    threshold_source: Literal["calibrated", "explicit"] = "explicit"
 
 
 class PrecisionSampleSettings(BaseModel):
@@ -126,8 +134,9 @@ class BeforeAfterSettings(BaseModel):
     interval_days: int = Field(default=30, gt=0)
     top_n: int = Field(default=10, gt=0)
     min_commits_per_window: int = Field(default=10, ge=0)
-    main_threshold: float = Field(default=0.598, gt=0, le=1)
-    sensitivity_thresholds: list[Annotated[float, Field(gt=0, le=1)]] = [0.4676, 0.75]
+    # Explicit high threshold for qwen3 on raw methods (decision of 2026-12-11, precision).
+    main_threshold: float = Field(default=0.90, gt=0, le=1)
+    sensitivity_thresholds: list[Annotated[float, Field(gt=0, le=1)]] = []
     detector: DetectorSettings = DetectorSettings()
     precision_sample: PrecisionSampleSettings = PrecisionSampleSettings()
     agent_trailers: AgentTrailerSettings = AgentTrailerSettings()

@@ -1,5 +1,6 @@
 """OmniCCG adapter in MeClonDe mode (004 genealogy-adapter-meclonde.md), with a fake OmniCCG."""
 
+import json
 import shutil
 from dataclasses import replace
 from pathlib import Path
@@ -76,6 +77,10 @@ def test_parse_meclonde_record_and_missing_record(tmp_path):
     assert parse_meclonde_record(FIX / "meclonde-settings.json") == {
         "meclonde_version": "0.9.1",
         "meclonde_vendored_commit": "abc1234",
+        "meclonde_threshold": "0.598",
+        "threshold_source": "",
+        "embedding_model": "",
+        "embedding_digest": "",
     }
     assert parse_meclonde_record(tmp_path / "absent.json")["meclonde_version"] == ""
 
@@ -159,3 +164,85 @@ def test_nicad_request_keeps_002_fields(quarterly_repo, tmp_path):
         detector=replace(_request(quarterly_repo, tmp_path).detector, name="nicad"),
     )
     assert request.fields == OBSERVATION_FIELDS
+
+
+# --------------------------------------------------------------- --commits mode (2026-12-11)
+
+QWEN = "qwen3-embedding:8b-q4_K_M"
+CALIBRATED = 0.7441213257014713
+
+
+def _commits_request(repo, work_dir, source="calibrated"):
+    request = _request(repo, work_dir)
+    detector = replace(
+        request.detector,
+        comparator="ollama-cosine",
+        threshold=CALIBRATED,
+        ollama_model=QWEN,
+        threshold_source=source,
+    )
+    return replace(
+        request, detector=detector, selection="commits", since=None, until=None, every_days=None
+    )
+
+
+def _commits_stage(request, repo, dest, threshold=CALIBRATED, source="calibrated"):
+    """Fixtures as OmniCCG writes them with --commits: githistory lines start with the SHA."""
+    stage = _stage(request, repo, dest)
+    lines = (stage / "githistory.txt").read_text().splitlines()
+    (stage / "githistory.txt").write_text("\n".join(line.split(" ", 1)[1] for line in lines))
+    record = json.loads((stage / "meclonde-settings.json").read_text())
+    record |= {
+        "threshold": threshold,
+        "threshold_provenance": {"source": source},
+        "embedding_model": {"name": QWEN, "digest": "64b93349"},
+    }
+    (stage / "meclonde-settings.json").write_text(json.dumps(record))
+    return stage
+
+
+def test_commits_config_lists_versions_and_omits_calibrated_threshold(quarterly_repo, tmp_path):
+    request = _commits_request(quarterly_repo, tmp_path)
+    config = OmniCCGExtractor().config(request)
+    assert config["user_settings"] == {
+        "commits": list(request.versions),
+        "language": "py",
+        "clone_detector": "meclonde",
+        "merge_commit": False,
+    }
+    assert "threshold" not in config["meclonde"]
+    assert config["meclonde"]["ollama_model"] == QWEN
+    explicit = OmniCCGExtractor().config(_commits_request(quarterly_repo, tmp_path, "explicit"))
+    assert explicit["meclonde"]["threshold"] == CALIBRATED
+
+
+def test_threshold_source_changes_the_config_hash(quarterly_repo, tmp_path):
+    a = _commits_request(quarterly_repo, tmp_path).detector.config_hash()
+    b = _commits_request(quarterly_repo, tmp_path, "explicit").detector.config_hash()
+    assert a != b
+
+
+def test_parse_unlabeled_githistory(tmp_path):
+    path = tmp_path / "githistory.txt"
+    path.write_text("abc1234 2025-05-10 Dev init\ndef5678 2025-07-15 Dev change c")
+    assert parse_githistory(path, labeled=False) == [("", "abc1234"), ("", "def5678")]
+
+
+def test_extract_with_commits(quarterly_repo, tmp_path, monkeypatch):
+    request = _commits_request(quarterly_repo, tmp_path / "run")
+    stage = _commits_stage(request, quarterly_repo, tmp_path / "stage")
+    monkeypatch.setenv("FAKE_OMNICCG_STAGE", str(stage))
+    extractor = OmniCCGExtractor(binary=str(FAKE), timeout_s=60)
+    rows = extractor.extract(request)
+    assert {r["selection"] for r in rows} == {"commits"}
+    assert {r["threshold"] for r in rows} == {CALIBRATED}
+    assert extractor.provenance["embedding_model"] == QWEN
+    assert extractor.provenance["threshold_source"] == "calibrated"
+
+
+def test_extract_rejects_another_threshold(quarterly_repo, tmp_path, monkeypatch):
+    request = _commits_request(quarterly_repo, tmp_path / "run")
+    stage = _commits_stage(request, quarterly_repo, tmp_path / "stage", threshold=0.7436)
+    monkeypatch.setenv("FAKE_OMNICCG_STAGE", str(stage))
+    with pytest.raises(ExtractionError, match="used threshold"):
+        OmniCCGExtractor(binary=str(FAKE)).extract(request)

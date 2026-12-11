@@ -980,6 +980,51 @@ DATASETS: dict[str, tuple[str, list[Field]]] = {
 }
 
 
+# Stage 14 (feature 004): the 002 observation fields, with the MeClonDe ones of 004.
+_BA_OBSERVATION_FIELDS = [
+    (name, kind, text)
+    for name, kind, text in DATASETS["genealogies_quarterly"][1]
+    if name not in ("quarter", "selection", "detector")
+]
+DATASETS["before_after_observations"] = (
+    "Clone genealogy observations of every window commit, one row per clone class x version "
+    "and threshold (processed/before_after/observations.jsonl, stage 14).",
+    [
+        *_BA_OBSERVATION_FIELDS,
+        ("quarter", "string", "Empty (feature 004 has no periods)"),
+        ("selection", "string", "`commits`: OmniCCG analyzed the explicit list of versions"),
+        ("detector", "string", "Clone detector, `meclonde`"),
+        ("death_label", "string", "The lineage's OmniCCG death label; `None` while alive"),
+        ("threshold", "number", "MeClonDe acceptance threshold of the run"),
+        ("window", "string", "`before` or `after` the adoption commit"),
+        ("point_index", "integer", "Commits from adoption: -k..-1 before, 0 = adoption"),
+    ],
+)
+DATASETS["before_after_versions"] = (
+    "Every window commit of each project and threshold, with the outcome of its OmniCCG run "
+    "(processed/before_after/versions.csv, stage 14).",
+    [
+        ("repo_full_name", "string", "GitHub `owner/name`"),
+        ("threshold", "number", "MeClonDe acceptance threshold of the run"),
+        ("history_index", "integer", "Position in OmniCCG's order, oldest first, from 0"),
+        ("window", "string", "`before` (ahead of the adoption commit) or `after`"),
+        (
+            "point_index",
+            "integer",
+            "Commits from adoption: -k..-1 before (baseline -1), 0 = adoption",
+        ),
+        ("version_sha", "string", "Full commit hash"),
+        ("committed_at", "string", "Committer time, UTC (ISO 8601)"),
+        ("is_merge", "boolean", "More than one parent"),
+        ("is_adoption", "boolean", "The adoption commit (point 0)"),
+        ("is_baseline", "boolean", "Last commit before adoption (point -1)"),
+        ("status", "string", "`analyzed` or `failed` (the whole run of the project failed)"),
+        ("clone_classes", "integer", "Live clone classes at the version; empty when failed"),
+        ("clone_density", "number", "OmniCCG clone density (%); empty when failed or unknown"),
+    ],
+)
+
+
 def write_all() -> None:
     for name, (description, fields) in DATASETS.items():
         write_table_schema(name, fields, description)

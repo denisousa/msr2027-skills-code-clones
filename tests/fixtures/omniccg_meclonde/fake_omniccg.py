@@ -9,7 +9,10 @@ import sys
 from pathlib import Path
 
 if "--help" in sys.argv:
-    print("Options:\n  --since TEXT\n  --period [monthly|quarterly]\n  --every-days INTEGER\n")
+    print(
+        "Options:\n  --since TEXT\n  --period [monthly|quarterly]\n  --every-days INTEGER\n"
+        "  --commits FILE\n"
+    )
     sys.exit(0)
 if os.environ.get("FAKE_OMNICCG_FAIL"):
     print("detector crashed", file=sys.stderr)

@@ -64,6 +64,11 @@ class DetectorConfig:
     threshold: float | None = None
     min_lines: int | None = None
     review: str | None = None
+    # Embedding comparator (`ollama-cosine`): the Ollama model, and whether `threshold` is
+    # MeClonDe's calibrated value (left out of OmniCCG's config, so OmniCCG checks the model
+    # digest and the record must report the same threshold) or an explicit one.
+    ollama_model: str | None = None
+    threshold_source: Literal["calibrated", "explicit"] | None = None
 
     def config_hash(self) -> str:
         # Unset fields are left out, so 002's hashes do not change with the MeClonDe fields.
@@ -73,8 +78,12 @@ class DetectorConfig:
 
     def meclonde_section(self) -> dict:
         """The `meclonde` section of OmniCCG's config (MeClonDe settings that are set)."""
-        keys = ("unit", "normalization", "comparator", "threshold", "min_lines", "review")
-        return {k: getattr(self, k) for k in keys if getattr(self, k) is not None}
+        keys = ("unit", "normalization", "comparator", "threshold", "min_lines", "review",
+                "ollama_model")  # fmt: skip
+        section = {k: getattr(self, k) for k in keys if getattr(self, k) is not None}
+        if self.threshold_source == "calibrated":
+            section.pop("threshold", None)
+        return section
 
 
 @dataclass(frozen=True)
@@ -85,7 +94,8 @@ class GenealogyRequest:
     versions: tuple[str, ...]  # expected SHAs, oldest first (pipeline replica, research Q6)
     detector: DetectorConfig
     work_dir: Path
-    selection: Literal["merge", "period", "every_days"] = "period"
+    # "commits" (004, amended 2026-12-10): OmniCCG analyzes exactly `versions` (--commits).
+    selection: Literal["merge", "period", "every_days", "commits"] = "period"
     since: date | None = None
     until: date | None = None
     period: Literal["quarterly"] | None = None
