@@ -1,0 +1,100 @@
+Cosmian/kms  92bf988762368092a2548e2f907a00e4e97c592d
+https://github.com/Cosmian/kms/commit/92bf988762368092a2548e2f907a00e4e97c592d
+window=after point_index=181 adoption=False
+matched terms: remove_duplication
+matched text: remove duplicate
+========================================================================
+feat: add audit layer middleware (#934)
+
+* chore: init
+
+* feat: big commit deleted history
+
+* feat: don't log "kmip" only
+
+fix: fixes
+
+fix: commit
+
+fix: manual edits
+
+fix: another fix
+
+* feat: amazing update, IDs and algo are now recorded by audit
+
+feat: WIP on feat/audit_and_siem
+
+chore: adr
+
+feat: fix the limits
+
+doc: doc is hard
+
+test: integration
+
+* feat: batching now works
+
+feat: fix final flaws
+
+feat: fix tests that didn't pass
+
+fix: ci fix
+
+feat: 2
+
+feat: ci
+
+fear: update reverse proxy docs
+
+fix: iris
+
+fix: another fix
+
+fix: restaure iris
+
+* fix: review fixes
+
+* fix: post rebase fixes v2
+
+* fix: some last fixes and review fixes
+
+* test: add CEF audit test suite
+
+* fix: add doc comment
+
+* WIP on fix/restrict_audit_info2
+
+* test: add coverage for per-user metric labels and cardinality overflow
+
+* fix: stick to CEF v27, create CEF doc page and test CEF format dynamically
+
+* feat: cherry picked commit
+
+This commit basically hashes usernames
+
+* fix: fix docs
+
+* fix(ui): e2e tests
+
+* feat: reject mode
+
+* fix: post rebase fixes
+
+- UserId.username is now a typed UserId (not String) after develop's
+  UserId refactor: use Display instead of clone().
+- AuditFailureMode::default() disambiguated from Default::default()
+  per clippy::default_trait_access (pedantic).
+
+* fix: log index
+
+* fix: update log-reference index (remove stale entries)
+
+* fix: remove duplicate KmipOperationName definition in middlewares/mod.rs
+
+KmipOperationName was both re-exported from the audit module and
+redefined verbatim at the bottom of mod.rs, causing E0255 (duplicate
+definition) and an unused-import lint failure in CI.
+
+---------
+
+Co-authored-by: Manuthor <emmanuel.coste@cosmian.com>

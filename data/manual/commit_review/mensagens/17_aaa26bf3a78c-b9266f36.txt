@@ -1,0 +1,79 @@
+hardisgroupcom/vscode-sfdx-hardis  aaa26bf3a78c68c8f2fc6b0ae31b40b572ce2ebe
+https://github.com/hardisgroupcom/vscode-sfdx-hardis/commit/aaa26bf3a78c68c8f2fc6b0ae31b40b572ce2ebe
+window=after point_index=55 adoption=False
+matched terms: remove_duplication;refactor_dup_or_repeated
+matched text: remove duplicated; refactor: remove duplicated
+========================================================================
+fix: no upgrade prompt on preview sfdx-hardis installs, warn about slow Salesforce conflict detection (#468)
+
+* fix: no upgrade prompt on preview sfdx-hardis installs, warn about slow Salesforce conflict detection
+
+- The pre-release extension no longer asks to install sfdx-hardis@alpha when an
+  alpha, beta or locally linked plugin is already installed: `sf plugins` prints
+  the install tag after the version number, so the whole line is now parsed
+  instead of the bare semver.
+- A locally developed (linked) plugin never triggers an upgrade prompt anymore,
+  as reinstalling it would break the local development setup.
+- New startup warning when the Salesforce Extensions setting
+  `salesforcedx-vscode-metadata.sourceTracking.enableConflictDetection` is
+  enabled (its default), as it constantly checks conflicts in the background and
+  slows down the whole VS Code. Buttons: Disable it / Not now / Never ask again,
+  the latter stored in globalState. The check is deferred and lazily imported so
+  it never delays the activation.
+- 6 new translation keys in the 9 supported locales.
+
+* fix(setup): same preview/local plugin detection in Setup panel + cache isExtensionPreRelease
+
+- The Setup panel had the same parsing defect as the plugins tree: the version
+  regex stops at the first space, so the `(link)`, `(alpha)` and `(beta)` tags
+  printed by `sf plugins` after the version were never seen. It now parses the
+  whole line, so a preview or locally linked plugin is neither reported as
+  requiring the alpha version nor as outdated (its version legitimately differs
+  from the one published on npm), and a note tells which kind of install it is.
+- isExtensionPreRelease() result is now memoized: the installed extension
+  package can not change while VS Code runs, and the function was called
+  repeatedly by the dependency checks. Not cached when the extension is missing
+  from the registry, so a later call can still resolve it.
+- New translation key usingPreviewPlugin in the 9 supported locales.
+
+* preview
+
+* fix(dependencies): single tested rule for accepted sfdx-hardis plugin versions
+
+The decision was duplicated in three places, each one re-deriving it by
+scraping the `sf plugins` text output. That text is colorized in some
+environments (`sfdx-hardis \e[2m7.23.1-beta\e[22m\e[2m (beta)\e[22m`), hiding
+the version and the (link)/(alpha)/(beta) markers, and the tree caches it one
+day, so a freshly linked plugin stayed undetected for hours.
+
+- New pure module src/utils/pluginsVersionUtils.ts (no vscode import, directly
+  unit-testable) holding the single decision function:
+  - locally developed plugin (sf plugins link): always accepted, reinstalling
+    it from npm would break the local development setup
+  - pre-release extension: an alpha or a beta is required
+  - released extension: a published version >= RECOMMENDED_MINIMAL_SFDX_HARDIS_VERSION
+    is required, an alpha or a beta must be replaced by the latest one
+  - minimal version set to "beta": a preview build is required
+- Install kind resolved from `sf plugins --json` (explicit type "link" and tag
+  "alpha"/"beta"), short-cached 5 min so linking is taken into account quickly;
+  the displayed text, now ANSI-stripped, is only a fallback
+- Startup notification, plugins tree and Setup panel share the same decision,
+  so they can no longer disagree
+- Setup panel and tree no longer offer an upgrade for a locally developed
+  plugin (that button destroyed the link), and show a note telling whether a
+  plugin is locally developed or a preview build
+- New message asking for the alpha or beta version (instead of alpha only), and
+  a new message asking for the latest version when a preview plugin is used
+  with a released extension (2 keys added to the 9 locales)
+- 31 unit tests covering both extension modes x localdev/alpha/beta/standard/
+  missing, JSON and text sources, ANSI-colored output and real CLI samples
+
+* refactor: remove duplicated compareVersions helpers superseded by comparePluginVersions
+
+* fix(lint): single ANSI stripping implementation, shared with pure modules
+
+CSpell flagged "nqry", a character class fragment of the ANSI regex added in
+pluginsVersionUtils. Rather than adding a meaningless word to the dictionary,
+the regex is removed: ansiColors.ts (which has no vscode import, so pure
+modules can use it) now owns the only implementation, utils.stripAnsi
+delegates to it, and pluginsVersionUtils re-exports it.

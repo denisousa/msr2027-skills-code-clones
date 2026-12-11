@@ -1,0 +1,11 @@
+SheepReaper/IHeartFiction  29d0dfa2c57cc316e84ca3956d43f26325786d95
+https://github.com/SheepReaper/IHeartFiction/commit/29d0dfa2c57cc316e84ca3956d43f26325786d95
+window=after point_index=7 adoption=False
+matched terms: remove_duplication
+matched text: removes duplicated
+========================================================================
+Moves push UI to JS modules
+
+Replaces global push helpers with module-based interop so subscription logic is loaded on demand and cleaned up with the component lifecycle.
+
+Consolidates service worker assets into shared content and removes duplicated browser-side push code.

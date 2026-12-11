@@ -1,0 +1,87 @@
+hardisgroupcom/vscode-sfdx-hardis  1e9379417f74dcac34366caea7145344674136cb
+https://github.com/hardisgroupcom/vscode-sfdx-hardis/commit/1e9379417f74dcac34366caea7145344674136cb
+window=after point_index=15 adoption=False
+matched terms: duplicate_code;code_clone
+matched text: duplicate code; code clones
+========================================================================
+Enhances Go-Live Visibility & Bitbucket Pipeline (#432)
+
+* feat: Add pagination support for Bitbucket API responses and update changelog
+
+* Improve release notes management + bitbucket integration
+
+* Bump undici from 7.24.1 to 7.28.0
+
+Bumps [undici](https://github.com/nodejs/undici) from 7.24.1 to 7.28.0.
+- [Release notes](https://github.com/nodejs/undici/releases)
+- [Commits](https://github.com/nodejs/undici/compare/v7.24.1...v7.28.0)
+
+---
+updated-dependencies:
+- dependency-name: undici
+  dependency-version: 7.28.0
+  dependency-type: indirect
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+* Fix CI: dompurify CVE, jscpd duplicates, dev.sh exec bit
+
+- Bump mermaid/dompurify resolution 3.4.9 -> 3.4.11 (GHSA-cmwh-pvxp-8882)
+- Factorize / jscpd:ignore duplicate code flagged by COPYPASTE_JSCPD
+- Mark dev.sh executable (BASH_EXEC)
+
+Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
+
+* Ignore CLAUDE.md and .claude/ folder from jscpd duplicate detection
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+
+* megalinter
+
+* Fix CI: resolve remaining jscpd duplicate-code clones in monitoring LWC
+
+Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
+
+* Add rotate External Client App credentials command to Org Manager
+
+Adds sf hardis:org:ext-client-app:rotate-credentials as a contextual
+action in the Org Manager datatable (for non-scratch, non-sandbox orgs)
+and as a standalone entry in the org-operations command tree section.
+Also adds icon mapping and i18n translations in all 9 locales.
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+
+* Allow rotating External Client App credentials on all org types
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+
+* Improve pipeline modal UX for final branches (main/prod)
+
+- Go-lives combobox now shows a "Loading releases..." placeholder and
+  stays disabled while the list is being fetched, replacing the old
+  spinner that appeared near the combobox
+- When the user picks a different go-live, the tables area is replaced
+  by a centered spinner instead of overlapping the existing content;
+  the combobox itself remains visible and enabled so another selection
+  can be made mid-flight
+- Add i18n key loadingReleases to all 9 locale files
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+
+* Fix residual jscpd clone and cspell datatables warning
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+
+* [Mega-Linter] Apply linters fixes :)
+
+* rm
+
+* changelog
+
+---------
+
+Signed-off-by: dependabot[bot] <support@github.com>
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+Co-authored-by: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
+Co-authored-by: nvuillam <17500430+nvuillam@users.noreply.github.com>

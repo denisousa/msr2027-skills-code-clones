@@ -1,0 +1,32 @@
+Cosmian/kms  25510cf99943c8c007e4792a6019eb20c7fdceb2
+https://github.com/Cosmian/kms/commit/25510cf99943c8c007e4792a6019eb20c7fdceb2
+window=after point_index=0 adoption=True
+matched terms: refactor_dup_or_repeated
+matched text: refactor(skills): add .github/skills/ for Copilot CLI, no duplication
+========================================================================
+feat: add ai skills (#1005)
+
+* feat: add AI skills according to KMS repo
+
+* fix(prompts): use agent: agent frontmatter (VS Code 1.124 format)
+
+* refactor(skills): add .github/skills/ for Copilot CLI, no duplication
+
+Content lives once in .github/skills/<name>/SKILL.md (Copilot CLI format).
+The 21 .github/prompts/*.prompt.md files become thin VS Code wrappers:
+each contains only the agent frontmatter + a single file reference link
+pointing to the canonical SKILL.md.
+
+The 4 threat-model reference files are moved from
+.github/prompts/references/ to .github/skills/threat-model/references/
+and all internal path references are updated.
+
+Both surfaces now work without any content duplication:
+- VS Code Copilot Chat: /skill-name via .prompt.md wrapper
+- Copilot CLI: /skill-name via .github/skills/ auto-discovery
+
+* feat: add copilot instructions on multiple files
+
+* fix: PR review
+
+* fix: remove .github/prompts in favor of .github/skills - last convention

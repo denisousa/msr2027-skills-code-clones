@@ -1,0 +1,7 @@
+SheepReaper/IHeartFiction  900df5a9de52a837b37211588eb6a074cedf8bd4
+https://github.com/SheepReaper/IHeartFiction/commit/900df5a9de52a837b37211588eb6a074cedf8bd4
+window=after point_index=28 adoption=False
+matched terms: refactor_dup_or_repeated
+matched text: Refactor metadata URL formatting duplication
+========================================================================
+Refactor metadata URL formatting duplication

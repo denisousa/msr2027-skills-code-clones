@@ -1,0 +1,330 @@
+hardisgroupcom/vscode-sfdx-hardis  d69fd107c473e51eea1ac85d91f170d83ffc5a77
+https://github.com/hardisgroupcom/vscode-sfdx-hardis/commit/d69fd107c473e51eea1ac85d91f170d83ffc5a77
+window=after point_index=97 adoption=False
+matched terms: refactor_dup_or_repeated
+matched text: refactor(pipeline): reuse the merge date sort helper instead of duplicating
+========================================================================
+feat(pipeline): promotion branches in the DevOps Pipeline (#504)
+
+* feat(pipeline): promotion branches in the DevOps Pipeline
+
+Support sfdx-hardis promotion branches (enablePromotionBranches): a
+promotion/<name> branch assembled by cherry-picking approved User Stories,
+whose Pull Request declares them with promotionPullRequests in its
+description.
+
+- A promotion Pull Request opens read-only in the PR modal, listing the
+  deployment actions, tickets and Apex test classes of the declared Pull
+  Requests (looked up in the loaded windows, fetched by number otherwise).
+- Major branch windows expand the promotion Pull Requests they contain
+  with the stories they declare, marked "Carried by".
+- Stories already shipped through a merged promotion branch are marked
+  "Already deployed via" in the window they are still waiting in.
+- getPullRequestByNumber on the GitHub (and Gitea), GitLab, Azure DevOps
+  and Bitbucket providers.
+- Shared pure logic in utils/pipeline/promotionBranchUtils.ts, mirrored
+  from the sfdx-hardis CLI, with unit tests. Nothing changes while the
+  flag is off.
+
+* chore: keep generated schema and metadata list untouched
+
+* feat(pipeline): fixed naming for promotion branches
+
+Promotion branches are always named
+promotion/<source branch>/<target branch>/<YYYY-MM-DD>-<counter>; the
+promotionBranchPrefix setting is removed and a hand-named promotion/
+branch is an ordinary feature branch, like in the CLI.
+
+* [Mega-Linter] Apply linters fixes
+
+* feat(pipeline): Create promotion button on major branches
+
+When promotion branches are enabled, the modal of a major branch with a merge
+target offers to assemble a promotion from it, running
+sf hardis:project:promotion:create in the terminal: the only supported way
+to create a promotion branch.
+
+* [Mega-Linter] Apply linters fixes
+
+* fix(pipeline): declare unresolvedPromotionPullRequests in the PullRequest type
+
+* fix(pipeline): GitHub Pull Requests merged are closed, not merged
+
+GitHub only returns open/closed: a merged Pull Request was converted with state "closed",
+so promotion branches carried no story and the "already deployed" pills never appeared.
+The aggregated state now uses the merge date, and the promotion helpers accept both.
+
+* [Mega-Linter] Apply linters fixes
+
+* feat(pipeline): a Pull Request number appears in a single branch of the diagram
+
+A story a promotion branch carried away is listed in the branch it reached, in the counter on
+the node as well as in the list opened by clicking it, instead of appearing in both. The new
+"Show already promoted Pull Requests" toggle (setting pipelineShowAlreadyPromotedPullRequests)
+brings the other places back.
+
+Promotion declarations are parsed once into an index instead of once per story, so a pipeline
+holding a thousand Pull Requests does not re-parse the same YAML blocks thousands of times.
+
+* [Mega-Linter] Apply linters fixes
+
+* feat(pipeline): enablePromotionBranches in the Danger Zone of Pipeline Settings
+
+The setting was not offered anywhere in the UI. It joins the Danger Zone, at project and branch
+level (the CLI reads the merged branch config). The bundled schema gets the property, and the
+settings panel now merges the bundled schema into the one published by sfdx-hardis main, so a
+property this version of the extension knows is shown even before sfdx-hardis publishes it.
+
+* [Mega-Linter] Apply linters fixes
+
+* feat(pipeline): User Stories only in the branch window, tick them to create a promotion
+
+Promotion Pull Requests and merges between two major branches move the stories, they are not
+stories: the branch window and the node counters leave them out until the "Show promotion Pull
+Requests" toggle at the top of the window is on.
+
+With promotion branches enabled, the window offers a checkbox per User Story merged into the
+branch, and "Create promotion" opens hardis:project:promotion:create with the ticked stories
+preselected. Stories brought in by a promotion cannot be ticked: they are promoted through it.
+
+* feat(pipeline): retrofit Pull Requests are vehicles too, hidden with the promotions
+
+* fix(pipeline): spelling flagged by cspell
+
+* [Mega-Linter] Apply linters fixes
+
+* fix(pipeline): the go-live list honors the Show promotion Pull Requests toggle
+
+* [Mega-Linter] Apply linters fixes
+
+* docs(pipeline): promotion branches labelled as beta in the UI, settings and changelog
+
+* fix(pipeline): promotion branches review fixes, second round
+
+- the User Story filter (hiding promotions, retrofits and major-to-major Pull Requests) only
+  applies to projects that enabled promotion branches: the counters and the modal tabs of every
+  other project are untouched
+- a story merged into a child branch is selectable for a promotion: testing its target branch
+  against the modal branch left nothing tickable on any branch that has children
+- the Create promotion button is limited to the window of a major branch, and no modal inherits
+  the source list or the ticked stories of the one before it
+- a Pull Request number is listed in one branch only, enforced on the windows themselves so it
+  survives the promotion leaving the window it was merged into
+- a promotion carrying another promotion reaches the User Stories underneath
+- a declared Pull Request that is not merged is not listed as carried
+- the "Carried by" pill shows in the branch a promotion brought the story into
+- the carried stories keep the merge date order of their window
+- enablePromotionBranches is read from the project config, like sfdx-hardis does
+
+* refactor(pipeline): reuse the merge date sort helper instead of duplicating it
+
+* [Mega-Linter] Apply linters fixes
+
+* fix(pipeline): promotion branches, remaining review items
+
+- hardis:project:promotion:create joins the command palette, next to Backpromote
+- the promotion modal fetches the declared Pull Requests in parallel and completes them in one
+  batch: three serialized provider round trips per story froze the modal on a large promotion
+
+* feat(pipeline): filter what moves the Pull Requests, whatever the project
+
+A merge between two major branches is plumbing in any pipeline, so the node counters and the
+branch window leave it out whether or not the project enabled promotion branches. A promotion
+Pull Request is only treated that way when the feature is on, exactly as the deployment jobs do.
+
+Retrofit Pull Requests are listed again: a retrofit brings the RUN stream back into the BUILD
+stream, which is work the reader wants to see, like any feature or fix branch.
+
+* [Mega-Linter] Apply linters fixes
+
+* feat(pipeline): show the merge conflicts of open Pull Requests on the diagram
+
+An open Pull Request that no longer merges into its target branch gets a red
+outline and a warning sign on its merge arrow, and the folded "+N more" group
+is marked when one of the Pull Requests it hides conflicts.
+
+Only the verdict the git platform already computed is read: GitLab, Azure
+DevOps and Gitea send it in the Pull Request list, GitHub needs one GraphQL
+query for the whole list, and Bitbucket does not publish it at all. A Pull
+Request the platform has not finished testing shows nothing rather than a
+guess, and a platform error leaves the diagram exactly as it was.
+
+* feat(pipeline): draw the open promotion on the arrow between its two branches
+
+sfdx-hardis keeps a single promotion open between two major branches, so the
+arrow from uat to preprod can carry it instead of giving the promotion branch a
+node of its own: the edge that would show the merge now shows what is being
+promoted right now.
+
+Only when the project enabled promotion branches. Without the switch a
+promotion/ branch stays an ordinary feature branch, exactly as the deployment
+jobs treat it, and a promotion retargeted by hand belongs to no step.
+
+* [Mega-Linter] Apply linters fixes
+
+* docs(pipeline): promotion branches are experimental, not beta
+
+* feat: allowedPromotionSteps gates the promotions a release manager can create
+
+* [Mega-Linter] Apply linters fixes
+
+* feat: allowedPromotionSteps is required to use promotion branches
+
+* feat: the promotion checkboxes and button follow the allowed steps
+
+* [Mega-Linter] Apply linters fixes
+
+* feat: show merge conflicts in the branch window table, and fix its layout
+
+* fix: reuse the shared author column and clear the linter findings
+
+* [Mega-Linter] Apply linters fixes
+
+* test: the macOS perf gate gets a 6 s budget of its own
+
+* fix(pipeline): read the full Pull Request description on Azure DevOps
+
+The Azure DevOps Pull Request list API truncates a description at 400 characters with no marker
+saying so, and the DevOps Pipeline reads the promotionPullRequests declaration of a promotion
+branch out of that description. The declaration sits below the navigation block and the
+introduction, so on a promotion carrying more than a story or two it was cut off entirely: the
+promotion expanded into nothing, its stories were never marked as already promoted, and the
+branch counters were wrong.
+
+Every listed Pull Request whose description is long enough to have been cut is now read again
+through the single Pull Request API, which returns the whole thing. Applied to the open Pull
+Requests and to the merged ones of every branch window, the two listings whose descriptions
+feed expandPullRequestsWithPromotions and buildPromotionIndex.
+
+Counterpart of sfdx-hardis 4611b653d, found while answering whether that fix had one here.
+
+* [Mega-Linter] Apply linters fixes
+
+* perf(pipeline): cache the descriptions of merged and abandoned Pull Requests
+
+Azure DevOps truncates a description in its list API, so the DevOps Pipeline reads every Pull
+Request with a long description again through the single Pull Request API, one call each, on
+every refresh. The description of a merged or abandoned Pull Request no longer moves, so it is
+now kept in a local cache.
+
+The cache is shared with the sfdx-hardis CLI: same file, same format, same repository key,
+which is the normalised git remote URL of the working copy. A cache warmed by a CI job is read
+by the extension and the other way round.
+
+An open Pull Request is never cached, an entry is only used while the Pull Request is still in
+the state it was cached in, entries expire after 90 days, and the file is merged and rewritten
+atomically so the two tools cannot lose each other's entries.
+
+* fix(pipeline): no stray ampersand in front of the merge conflict glyph
+
+The warning glyph of a chip whose Pull Request no longer merges cleanly was written as the HTML
+entity &#9888;. Mermaid decodes `#NNN;` in a node label itself, before the label reaches the
+browser, so it consumed `#9888;` and left the ampersand behind as ordinary text: the diagram
+showed "&⚠ #3544" instead of "⚠ #3544".
+
+The glyph now uses the mermaid entity form. The legend of pipeline.html is plain HTML and not a
+mermaid label, so it keeps the HTML form.
+
+* perf(pipeline): one build query for the whole batch of Pull Requests, and a concurrency ceiling
+
+Every open Pull Request cost its own getBuilds call, so a repository with a hundred open Pull
+Requests made a hundred round trips before the DevOps Pipeline could be drawn, all fired at
+once by Promise.all. Azure DevOps can return the recent Pull Request builds of a project in a
+single call, so one query now feeds an index keyed by Pull Request number, merge ref and built
+commit, and only the Pull Requests that index does not cover still pay a call of their own.
+
+The fan-outs go through a bounded map (default 8 in flight) instead of Promise.all: hundreds of
+simultaneous requests are throttled by the provider and end up slower than a bounded queue.
+
+Two things found on the way and fixed here:
+- a build carrying no `pr.number` trigger info and no matching source version was dropped even
+  though it was queried by the merge ref of the Pull Request, so those pipelines showed no
+  status at all. The merge ref is now an attribution of its own.
+- the index guard tested `!== null` on a field that is undefined until first use, which would
+  have skipped the batch for the whole life of the provider.
+
+* fix(pipeline): page the Azure Pull Request listings instead of taking the server default
+
+The node API sends no $top unless it is given one, so Azure applied its own default page size
+(about 100) and every listing stopped there, with nothing to distinguish a complete answer from
+a truncated one. On a repository with thousands of Pull Requests a branch window could miss the
+Pull Requests it needed, and the diagram was quietly wrong rather than slow.
+
+The page size is now explicit and the pages are walked, with a hard cap so a pathological
+repository cannot turn one branch window into an unbounded crawl, and a log line when that cap
+is reached.
+
+Paging alone would have made a big repository slower, so the merged listing is also bounded in
+time: the oldest commit of the window, widened by a margin, is passed as minTime with
+queryTimeRangeType Closed. A Pull Request that carried a commit of the window cannot have
+closed before that commit existed. Verified against a live repository: the bounded query
+returns the same Pull Requests, and a bound in the future returns none.
+
+* perf(pipeline): keep the go live Pull Requests between sessions
+
+The set of Pull Requests a go live carried is fixed the moment its merge commit exists: the
+commits it introduced are those between that merge commit and its first parent, and neither
+moves again. The provider already memoised it, but that map lives and dies with the provider,
+so opening the pipeline again, refreshing it or reloading the window recomputed a commit
+comparison plus one Pull Request listing per branch for an answer that cannot have changed.
+
+It is now persisted, in the same family of local caches as the Pull Request descriptions and
+with the same rules: outside the repository, keyed on the normalised git remote, merged and
+rewritten atomically so two VS Code windows cannot lose each other's entries, expiring after 30
+days in case the repository was rewritten, and bypassed by NO_CACHE.
+
+The accessors sit on the base GitProvider, so the four providers benefit, not only Azure.
+Only immutable answers belong there: the window of a branch that still receives merges keeps
+its in-memory-only cache.
+
+* perf(pipeline): bound the Pull Request listings of every git provider
+
+A branch window only needs the Pull Requests touched since its oldest commit, but
+each provider read the whole merged history of every branch, all branches at once.
+
+- GitHub: per_page 1000 was silently capped at 100 by the API, so the answer was
+  the newest 100 by creation date and never mind the rest. Sorted by update date
+  and paged instead, stopping at the first page that predates the window.
+- GitLab: gitbeaker walks every page unless told otherwise. Bounded with
+  updatedAfter and a page cap.
+- Bitbucket: the merged history of the branch is bounded with updated_on in the
+  query.
+- Azure: the batched build listing is scoped to the repository and to the oldest
+  Pull Request of the page, and is skipped below the fan-out ceiling, where a
+  serial round trip in front of one wave of direct calls only costs time.
+- The per Pull Request fan-outs are queued rather than fired at once, and the
+  ceiling is raised to 16 so a repository of ordinary size still resolves in a
+  single wave.
+
+Measured on wecheck-sfdx (Azure, 13 open Pull Requests) and hardis-sfdx-official
+(GitLab, 497 merge requests).
+
+* chore(quality): factorize the duplicated cache and Azure test code, fix the linter findings
+
+jscpd: the two on-disk caches shared their expiry, their prune and their atomic write, now in
+utils/cacheFileStore. The Azure suites shared their provider fixture, now in azureProviderStub,
+and the getBuilds fake is installed in one place. The two ServiceNow field readers differ only by
+which half of the value they prefer. The pruneEntries suites of the two caches stay apart on
+purpose, with ignore markers: each proves its own age and cap.
+
+secretlint: the git remote fixture assembles its credentials at runtime, so the file no longer
+carries a literal user:password URL.
+
+cspell: recognises, sanitises and memoises were British spellings in an American English codebase.
+
+* fix(pipeline): show the diagram while the Pull Requests are still loading
+
+The staged loader already drew the major branches from the local config before
+touching the git provider, but the veil that marks the second pass as running
+filled the whole diagram area with an opaque background. The first paint was
+therefore a blank grey box: only the zoom controls showed through, because they
+sit above the veil.
+
+The veil is translucent now, which is what its own comment in the template said
+it was for.
+
+* [Mega-Linter] Apply linters fixes
+
+---------
+
+Co-authored-by: nvuillam <17500430+nvuillam@users.noreply.github.com>

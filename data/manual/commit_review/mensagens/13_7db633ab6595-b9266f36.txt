@@ -1,0 +1,31 @@
+hardisgroupcom/vscode-sfdx-hardis  7db633ab659545c099ff1116e693720768a37aa1
+https://github.com/hardisgroupcom/vscode-sfdx-hardis/commit/7db633ab659545c099ff1116e693720768a37aa1
+window=after point_index=0 adoption=True
+matched terms: duplicate_code
+matched text: duplicate code
+========================================================================
+Improve compatibility (mac), dependencies management and support windows/mac SF Cli installer (#420)
+
+* feat: enhance error handling and internationalization for setup commands
+
+* handle native installer
+
+* refacto
+
+* feat: add Salesforce Extension Pack dependency checks and installation methods
+
+* feat: add uninstall functionality for dependencies and enhance UI feedback
+
+* changelog
+
+* fix mac detection
+
+* feat: add skills for fixing duplicate code and security vulnerabilities, enhance cspell configuration, and update dependencies
+
+* cspell
+
+* [Mega-Linter] Apply linters fixes
+
+---------
+
+Co-authored-by: nvuillam <17500430+nvuillam@users.noreply.github.com>

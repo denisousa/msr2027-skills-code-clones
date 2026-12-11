@@ -1,0 +1,35 @@
+hardisgroupcom/vscode-sfdx-hardis  b2bd666ad424416d67c991e2426816e9adb4ffb9
+https://github.com/hardisgroupcom/vscode-sfdx-hardis/commit/b2bd666ad424416d67c991e2426816e9adb4ffb9
+window=after point_index=180 adoption=False
+matched terms: duplicated_code;remove_duplication
+matched text: duplicated code; Removes the duplicated
+========================================================================
+feat: Scratch Org Pool panel (#572)
+
+* feat: Scratch Org Pool panel
+
+New LWC panel opened from the DevOps Pipeline settings menu when the project has a scratch org
+pool, from the commands tree and from the status tree. It reads sf hardis:scratch:pool:view and
+runs the pool commands. The pool encryption key is a managed secret sent to background commands.
+The status tree no longer caches the whole pool:view answer.
+
+* fix: Scratch Org Pool panel fixes after code review
+
+- A reload never reuses the answer of a pool:view run started earlier
+- Minimal sfdx-hardis version raised to 8.18.0, the first one that returns the pool
+- Expiration dates are no longer one day early west of UTC
+- A key stored or a change made while the pool is being read triggers one more read
+- The panel reloads when a pool command ends, whatever the user input mode
+- The pool line of the status tree follows what the panel reads
+- A timeout while reading the credentials is shown as a retryable error
+- The cached pool is forgotten when the project has no pool anymore, and Reset waits for fresh data
+
+* chore(readme): refresh Marketplace badge values
+
+* refactor: share the test helpers of the DORA and Scratch Org Pool panels
+
+Removes the duplicated code reported by the copy-paste detector.
+
+---------
+
+Co-authored-by: nvuillam <17500430+nvuillam@users.noreply.github.com>

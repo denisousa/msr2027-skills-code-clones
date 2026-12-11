@@ -20,11 +20,23 @@ Spec: `specs/004-top-primary-before-after/` (leia `spec.md`, seção *Clarificat
     (`pattern_tests.py`): mais mudanças consistentes depois (CMH p = 0,0001 por mudança,
     0,002 por linhagem; dominado pelo kms, único significativo sozinho); evolution patterns
     sem diferença;
-  - palavras-chave da skill nas mensagens de commit (`message_terms.py`) e checagem de cada
-    match pelo Claude (`message_agent.py`: `claude -p`, mesmo método e modelo da rotulagem das
-    skills, prompt `config/prompts/commit_labeling_v1.md`): 2 de 3 matches verdadeiros antes,
-    12 de 13 depois; quase todos são um item dentro de um squash de PR. Os rótulos não foram
-    conferidos por uma pessoa.
+  - palavras-chave da skill nas mensagens de commit (`message_terms.py`): 23 commits com match.
+    **O pesquisador rotulou todos os 23** (censo, não amostra; `data/manual/commit_review/
+    revisao_humano.csv`, resumo em `message_human.py`). Esses rótulos são o resultado final:
+    na janela simétrica, 2 de 3 matches verdadeiros antes e 12 de 13 depois; juntando os 3
+    projetos, 2 de 564 commits antes contra 12 de 564 depois (Fisher p = 0,012).
+  - Regras de rótulo (decididas pelo pesquisador, 2026-12-11): conta como duplicação o commit
+    que remove, refatora, copia ou detecta código-fonte duplicado; passos de CI, comandos em
+    tempo de execução, itens de interface ou de documentação duplicados não contam. Um squash
+    de PR é um conjunto de vários commits: se um item é dedicado à duplicação (ex.:
+    "refactor(pipeline): reuse the merge date sort helper instead of duplicating it"), a
+    duplicação conta como propósito principal. 8 rótulos da planilha foram ajustados a essas
+    regras após confirmação (coluna `correction`).
+  - A checagem pelo Claude (`message_agent.py`, `claude -p`, prompt
+    `config/prompts/commit_labeling_v1.md`) fica só como nota: concorda em 21 de 23 sobre ser
+    duplicação (kappa 0,75) e em 7 de 23 sobre propósito principal (kappa 0,05), porque o
+    Claude não usou a regra do squash.
+  - Os 1.563 commits sem match não foram lidos (limite da busca por palavras-chave).
   - Nas mensagens o "depois" pula o commit de adoção (posições 1…k); na genealogia ele entra
     (0…k−1), mas não tem eventos, então os dois lados têm k−1 mudanças observáveis.
   - As contagens de commits do `adoption.csv` (estágio 12) diferem das da análise (12b/14) de
@@ -112,7 +124,7 @@ banco GitSkills (44 GB) não é necessário para continuar. Também o pacote
    [0,4676, 0,598, 0,75] não se aplicam; amostrar os pares da rodada 0,90.
 4. Fases 5–7: métricas, evolução, comparação e figuras (scripts 13, 15–19). O pesquisador
    começou a escrever o artigo com os resultados exploratórios (2026-12-11).
-5. Opcional: revisão manual dos 23 rótulos do Claude (`message_agent_labels.csv`).
+5. ~~Revisão manual dos rótulos dos commits~~ (feita pelo pesquisador em 2026-12-11).
 
 ## Pontos de atenção (já aceitos pelo pesquisador)
 

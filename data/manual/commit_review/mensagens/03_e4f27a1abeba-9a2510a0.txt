@@ -1,0 +1,1445 @@
+Cosmian/kms  e4f27a1abeba677ca1830651fe889aaa952f5808
+https://github.com/Cosmian/kms/commit/e4f27a1abeba677ca1830651fe889aaa952f5808
+window=after point_index=81 adoption=False
+matched terms: remove_duplication;eliminate_duplication
+matched text: remove duplicate; eliminate duplicated
+========================================================================
+feat: support SPIRE server (#1075)
+
+* feat: support SPIRE server
+
+* fix: tests
+
+* fix(ci): fix spire CI matrix and test_toml assertion
+
+- .mise/tasks/test/spire: add the --variant flag expected by test_all.yml
+  (all matrix jobs invoke `mise run test:<type> --variant <features>`);
+  guard against fips since the Vault API is non-fips only
+- .github/workflows/test_all.yml: exclude spire from the fips matrix leg,
+  matching the pattern used for redis/pykmip/xks/etc.
+- crate/server/src/main.rs: update the hardcoded test_toml expected TOML
+  to include the [vault] section now emitted by VaultConfig::default()
+
+* fix(ci): bump test_data submodule for spire provisioning retry fix
+
+Retries the vault-proxy AppRole login smoke test with backoff so the
+nginx -> host.docker.internal network path is warmed up before SPIRE
+server starts (observed 502 Bad Gateway causing SPIRE server to crash
+on its first CA rotation attempt on GitHub Actions Linux runners).
+
+* fix(ci): bump test_data submodule for spire 0.0.0.0 bind fix
+
+auth-verifier and KMS were bound to 127.0.0.1 only in the spire test
+configs, unreachable from inside Docker containers (vault-proxy, SPIRE
+server) via host.docker.internal on Linux CI runners -> permanent 502
+Bad Gateway. Bind to 0.0.0.0 instead.
+
+* fix(spire): determine spire-agent docker network dynamically
+
+The spire-agent-override container was attached to a hardcoded
+'kms_alt5_default' network name, which only matches when the repo is
+checked out into a directory literally named 'kms_alt5' (giving that
+compose project/network name by default). In CI the repo is checked out
+as 'kms' (network 'kms_default'), so the docker run failed with
+'network kms_alt5_default not found'. Determine the network name
+dynamically by inspecting the already-running spire-server container.
+
+* docs: remove HashiCorp trademark language from SPIRE integration docs
+
+Rephrase external-facing documentation to position the feature as the
+HTTP API expected by SPIRE's vault plugins rather than a HashiCorp Vault
+replacement. Removes comparative advertising language ('no HashiCorp
+Vault required', 'instead of a real Vault cluster', 'drop-in
+replacement').
+
+- documentation/docs/integrations/spire_spiffe.md: page title, intro
+  callout, 'What is it?' paragraph, 'Why use it?' table, 'Who should
+  use it?' bullet, configuration section header.
+- documentation/docs/adr/2026-07-26-spire-spiffe-via-vault-api.md:
+  pre-existing title/tag fix committed with this batch.
+- authentication submodule: new vault_auth_api.md page, ADR, index
+  update, .typos.toml HashiCorp allowlist.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: update authentication submodule to latest spire branch
+
+Picks up the merge commit that integrates remote spire changes
+(vault_k8s fixes, database backends, nix packaging, openapi update)
+alongside the SPIRE auth API documentation added in the previous commit.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: align tests with spire_spiffe doc
+
+* chore: update authentication submodule (security hardening)
+
+Bump to 93599e2 which hardens the Vault-compatible SPIRE auth endpoints:
+- K8s JWT issuer + audience validation (configurable per-role)
+- AppRole destroy-secret-id scoped to role name
+- JWKS fetch error no longer leaks internal URL to callers
+
+* refactor: rename vault→spire modules, strip /v1 in auth proxy
+
+Legal hygiene: remove internal 'vault' code identifiers that referred to
+the SPIRE auth protocol (not to HashiCorp Vault the product):
+- middlewares/vault_token.rs  → middlewares/spire_token.rs
+  VaultTokenCache → SpireTokenCache, vault_token_middleware → spire_token_middleware
+  VaultAuthenticatedUser → SpireAuthenticatedUser
+- routes/vault/ → routes/spire/
+  SpireApiError, SpireResult (was VaultApiError, VaultResult)
+  Internal helpers renamed transit_key_type_from_attrs etc.
+
+Preserved (wire-protocol facts):
+- VAULT_TOKEN_HEADER = 'X-Vault-Token'
+- TRANSIT_TAG_PREFIX = 'vault_transit:'
+- Server config fields vault_api_enabled, vault_auth_verifier_url etc.
+- /v1/... route paths on KMS side
+
+Also: auth proxy strips /v1 before forwarding to auth-verifier
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(spire): remove vault-proxy step, point VAULT_ADDR to KMS
+
+The test_data/spire setup no longer uses a vault-proxy (nginx) sidecar;
+SPIRE now connects directly to KMS which proxies /v1/auth/* to auth-verifier.
+
+- Remove Step 6 (vault-proxy start) from mise test:spire task
+- VAULT_ADDR now points to KMS at https://localhost:9998
+- Bump test_data submodule to fix /v1 prefix in provision.sh admin calls
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* feat(spire): prove Vault drop-in replacement — conformance tests + bug fixes
+
+* build: update Nix vendor hashes (macOS) [skip ci]
+
+* build: update Nix vendor hashes (Linux) [skip ci]
+
+* fix(spire): insert AuthenticatedUser in spire_token_middleware to fix auth bypass
+
+* fix: Keys are not exportable
+
+* fix: RSA keys always sign with PSS, even when the client asked for PKCS#1 v1.5
+
+* fix(spire): reject path traversal in unauthenticated auth proxy
+
+* test(spire): reset leftover state so test:spire is idempotent
+
+The KMS DB is wiped each run (clear_database=true), but the auth-verifier DB
+(sqlite:///tmp/auth-verifier-spire-test.db) was never cleaned, and cleanup()
+only ran on EXIT. A crashed or interrupted prior run could leave stale spire
+containers or a stale auth DB whose AppRole role_ids/secret_ids no longer match
+the freshly provisioned credentials, so the SPIRE server failed to log in with
+403 'invalid role_id or secret_id' and crashed.
+
+Add a reset_spire_state() helper (docker compose --profile spire down --volumes
+plus removal of the auth DB and temp credential/token files) and invoke it both
+up front (before build/start) and from cleanup(). The task now starts from a
+clean, deterministic state regardless of prior residue and leaves none behind.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: update authentication submodule
+
+* fix(spire): preserve HTTP method in auth proxy instead of collapsing to POST
+
+The auth proxy mapped every method other than GET/DELETE/PUT to POST,
+silently rewriting PATCH/HEAD/OPTIONS and any other verb. Parse the
+incoming actix method with reqwest::Method::from_bytes so the client's
+verb is forwarded byte-for-byte to the auth-verifier. Add a unit test.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(spire): move non-FIPS transit key gates to function level
+
+The transit module applied #[cfg(feature = "non-fips")] to individual
+match arms and an if-statement inside create_transit_key(),
+transit_curve_from_key_type() and transit_key_type_from_attrs(),
+violating the cardinal rule (AGENTS.md §4: no inline feature gating).
+
+Each non-FIPS-only branch is now extracted into a dedicated
+#[cfg(feature = "non-fips")]-gated free function with a FIPS-build stub
+that returns None. Behavior is unchanged; ed25519/ml-dsa-65 remain
+compile-time-unreachable in FIPS builds.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* test(spire): add unit tests for transit and PKI pure helpers
+
+Add #[cfg(test)] submodules covering the I/O-free helpers flagged in
+review: transit_curve_from_key_type, transit_rsa_bits_from_key_type,
+transit_key_type_from_attrs, transit_hash_alg_to_kmip,
+rsa_digital_signature_algorithm (transit.rs) and parse_ttl_days,
+deserialize_string_or_vec (pki.rs). Includes FIPS/non-FIPS-gated cases
+for ed25519 and ml-dsa-65 mappings.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs(spire): remove undocumentable 409 Conflict from transit create
+
+create_transit_key never checks for an existing key and SpireApiError
+has no Conflict variant, so the documented 409 response could never be
+produced. SPIRE's <server-id>-<uuid>-<key-id> naming makes collisions
+practically impossible, so remove the false 409 from the openapi spec
+rather than add an unnecessary existence check.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs(spire): document the /v1/auth/* transparent proxy in openapi
+
+The Transit and PKI routes were documented but the /v1/auth/* catch-all
+reverse proxy registered in start_kms_server.rs was only mentioned in
+prose. Add an explicit /v1/auth/{path} path (GET/POST/PUT/DELETE) noting
+that it is unauthenticated, forwards verbatim to vault_auth_verifier_url,
+rejects dot-segment traversal (400), and returns 502 when the
+auth-verifier is unreachable.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(spire): use restrictive CORS on Vault-compatible scopes
+
+The transit, PKI and auth-proxy scopes are machine-to-machine APIs with
+no legitimate browser-origin caller, yet they wrapped Cors::permissive().
+Replace with Cors::default() (same-origin) on all three SPIRE scopes so
+cross-origin browser requests are denied, consistent with treating these
+as service-to-service routes. Pre-existing non-Vault scopes are left
+unchanged.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(spire): bound token cache with opportunistic expired-entry eviction
+
+SpireTokenCache relied solely on lazy expiry-on-lookup, so a token that
+validated once and was never presented again lingered in the DashMap
+until process restart — an unbounded-in-principle growth path. Add a
+max_entries cap (default 100k) that triggers evict_expired() on insert,
+purging expired entries so resident memory is bounded by the number of
+*unexpired* tokens. No background task required. Add a unit test.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(spire): drop unused Subject fields from sign-intermediate request
+
+common_name/organization/country were deserialized (behind
+#[allow(dead_code)]) but never applied — the signed certificate's Subject
+and SANs come from the CSR, which the Certify operation signs as
+presented. Remove the three misleading fields (and the dead_code allow)
+so the request contract matches behavior, and document that the CSR is
+authoritative in the module header and openapi schema.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(spire): reject unsupported auto_rotate_period instead of dropping it
+
+CreateTransitKeyRequest silently discarded any auto_rotate_period field
+because serde ignores unknown keys. The KMS performs no time-based key
+rotation, so accept the field explicitly and reject any non-zero interval
+with 400 (SPIRE always sends 0), turning a silent no-op into a documented
+contract. Document the field in the openapi CreateTransitKeyRequest
+schema and add a unit test for the zero-value detection.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs(adr): record single-tier CA chain limitation for SPIRE PKI
+
+The PKI sign-intermediate response returns a single-element ca_chain and
+does not walk a multi-tier root->intermediate hierarchy. Document this as
+accepted beta limitation LIM-001 in the SPIRE ADR so production multi-tier
+CA rollouts account for it.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs(adr): record whole-second creation_time precision limitation
+
+Transit key creation_time derives from KMIP InitialDate (POSIX seconds),
+so it lacks the sub-second precision Vault provides. Two keys created in
+the same wall-clock second make SPIRE's string tiebreak non-deterministic.
+Document as accepted beta limitation LIM-002 in the SPIRE ADR.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs(adr): record FIPS SPIRE paths untested in CI
+
+The spire CI job runs only under non-fips because the transit path
+exercises non-FIPS-only algorithms and Vault-API behaviour. FIPS-mode
+SPIRE code paths compile but are not exercised end-to-end. Document as
+accepted beta limitation LIM-003 in the SPIRE ADR.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs(changelog): rewrite SPIRE entry against shipped design
+
+The CHANGELOG entry described an architecture that no longer ships:
+- middleware VaultTokenCache (vault_token.rs) -> SpireTokenCache (spire_token.rs)
+- the 8-service Docker stack with an nginx Vault proxy (nginx/vault-proxy.conf)
+  is gone; the KMS now proxies /v1/auth/* directly to the auth-verifier, and the
+  test stack runs auth-verifier + KMS as host processes with PostgreSQL, SPIRE
+  server/agent and two Mistral agents under the spire compose profile.
+
+Rewrite the Features and Testing sections to match the shipped topology so an
+operator reading the entry does not provision a non-existent component.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(spire): reject empty entity_id to preserve per-tenant key isolation
+
+The SPIRE token middleware maps the auth-verifier lookup-self entity_id to the
+KMS owner identity (via get_user) for every transit/PKI object. An empty or
+blank entity_id would collapse all SPIRE clients onto a single shared owner,
+letting one tenant's token read, sign with, or delete another tenant's transit
+keys. Fail closed (HTTP 403) when the entity_id is empty/blank instead of
+mapping the token to an ambiguous shared owner. Adds unit tests for the guard.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: update pre-commit conf
+
+* test: add multi SPIRE servers
+
+* test: cover the 12 adversarial scenarios
+
+* fix: second wave of reviews
+
+* docs: add details on auth-admin and role_id
+
+* chore: update authentication and test_data
+
+* fix: clippy
+
+* fix: PR review - again
+
+* docs: add SPIRE PoC getting-started (kms.md) and KMS config (kms.toml)
+
+Customer-facing quickstart for pointing a SPIRE server at the Eviden KMS
+Vault-compatible API, plus the operator KMS configuration for the PoC.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: bump authentication submodule (PR #19 k8s login hardening)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs: show mistral-agents AppRole usage in End-to-end flow diagram
+
+The diagram created a mistral-agents AppRole (step 1b) but never showed it
+being used. Add steps 7-8: the AI agent authenticates to the KMS transit
+engine with its own AppRole token (owner-scoped, tenant-isolated), and a note
+clarifying SPIFFE identity (5-6) vs transit crypto (7-8) are independent.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs(spire): add setup section, SPIRE server config, install-page links
+
+- spire_spiffe.md: new structured Setup (installation + configuration) section
+  with a systematic per-step checklist, a complete SPIRE server.conf example
+  (UpstreamAuthority/KeyManager), and links to the KMS + auth-verifier install
+  pages; fix the End-to-end flow diagram AppRole-provisioning step (per-identity
+  loop; role_id/secret_id come from separate endpoints).
+- Bump authentication submodule to include the new auth-verifier install page.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: log-ref
+
+* docs(spire): update auth-verifier doc links for mdBook layout
+
+The authentication docs were restructured into an mdBook (pages moved under
+server/documentation/docs/). Update the cross-repo references and bump the
+authentication submodule so the linked paths exist at the pinned commit:
+- spire_spiffe.md: installation.md -> docs/installation.md (2 refs)
+- SPIRE ADR: app-auth ADR adr/ -> docs/adr/ (3 refs)
+- bump authentication submodule 0c383ac -> e57516b
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: bump authentication submodule to 61e1b40 (fix app_auth_api.md)
+
+- Fix nginx proxy tip → single-entry-point explanation
+- Fix KMS config param names in app_auth_api.md (vault_ prefix)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs: rewrite kms.md/kms.toml for self-service AppRole + add kms_setup.sh
+
+- kms.md: customer manages their own AppRole directly on auth-verifier
+  - Remove 'ask admin' pattern; customer uses ckms vault approle themselves
+  - Section 1: ckms vault approle create/get-role-id/generate-secret-id workflow
+  - Section 2: curl-based connectivity verification (AppRole login → token → transit)
+  - Section 3: SPIRE server.conf with correct vault_addr (KMS, not auth-verifier)
+  - Section 4: secret_id rotation, list, delete
+  - Section 5: troubleshooting table with auth-verifier 401
+  - Architecture diagram: KMS :443 + auth-verifier :8443 (both on same host)
+
+- kms.toml: sync with actual PoC server configuration
+  - port = 443 (not 9998; KMS serves TLS directly)
+  - Let's Encrypt cert paths (not placeholder /etc/cosmian/certs/)
+  - Remove unused [idp_auth] block
+  - Add vault_auth_verifier_url = https://127.0.0.1:8443 (loopback)
+  - Accurate inline comments
+
+- kms_setup.sh: new bash script — runs all 7 steps end-to-end
+  - Downloads auth CA, creates AppRole, reads role_id, generates secret_id
+  - Tests AppRole login via KMS, validates token via lookup-self
+  - Tested live against poc-mcds.cosmian.dev
+
+Remote PoC changes (not in git):
+  - auth-verifier: host_name changed from 'localhost' to '0.0.0.0' so
+    customers can reach :8443 from outside for AppRole management
+  - KMS: [vault] section appended to /etc/cosmian/kms.toml
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(spire): bump SPIRE images to 1.15.2 and accept PUT on transit key create/sign
+
+SPIRE's hashicorp_vault KeyManager plugin (available since SPIRE 1.15.0)
+uses PUT instead of POST for /v1/transit/keys/{name} and
+/v1/transit/sign/{name}/{hash_alg}, and does not always set a
+Content-Type header on those requests. The KMS's Vault-compatible
+transit routes only accepted POST with a required application/json
+Content-Type, causing SPIRE 1.15.2 to crash with 404/400 errors when
+using the hashicorp_vault KeyManager against this KMS.
+
+- crate/server/src/routes/spire/transit.rs: extract create_transit_key
+  and sign_with_transit_key bodies into shared impl fns, add thin PUT
+  wrapper handlers (create_transit_key_put, sign_with_transit_key_put)
+- crate/server/src/start_kms_server.rs: register the new PUT handlers
+  in the transit scope, and relax JsonConfig content_type_required to
+  false for that scope
+- docker-compose.yml: bump spire-server-a/b and spire-agent-a/b images
+  from 1.9.6 to 1.15.2
+
+Validated live end-to-end via .agents/artifacts/run-spire-1.15.2-vault.sh:
+SPIRE 1.15.2 with hashicorp_vault KeyManager + vault UpstreamAuthority
+now boots, rotates its X509 CA, and a workload's SPIFFE identity checks
+all pass (17/17 assertions).
+
+* fix(spire): run SPIRE 1.15 containers as root to fix sqlite datastore access
+
+SPIRE 1.15+ images run as non-root (uid 1000), unlike 1.9.6 which ran as
+root. The root-owned named data volume and the ephemeral /data dirs are
+not writable by uid 1000, so the server crashed at startup with
+"datastore-sql: unable to open database file: no such file or directory".
+Run the four spire-server/agent test containers as root to restore the
+pre-1.15 write behaviour.
+
+* style(server): rustfmt import ordering and sync log-reference.md
+
+Apply nightly rustfmt import reordering in start_kms_server.rs and sync
+log-reference.md with the transit route log messages (2 stale POST-prefixed
+entries replaced by the current {}-prefixed entries).
+
+* chore: remove PoC artifacts from repository tracking
+
+kms.md, kms.toml, kms_setup.sh are PoC getting-started files specific to
+poc-mcds.cosmian.dev — they should not live in the repository.
+Add them to .gitignore.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(ci): add sudo to netbird up command
+
+'netbird up --enable-ssh-root' requires root privileges.
+The runner is not root, so the command fails with:
+  'Error: Enabling SSH root login requires root.'
+
+Add sudo to the command as suggested by the error message.
+
+* docs: add POC doc
+
+* fix: update submodules — auth-verifier /auth routes + SPIRE config syntax
+
+authentication: advance to 61e1b40 (vault auth routes registered at /auth/
+instead of /v1/auth/ — the KMS proxy strips the /v1 prefix before forwarding,
+so calling ckms vault approle directly at /v1/auth/approle/... returned 404)
+
+test_data: advance to b0371f3 (SPIRE server HCL config fixes for 1.15.x:
+NodeAttestor join_token requires plugin_data {}, DataStore must be inside
+the plugins {} block, spurious extra closing brace removed)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs: update spire CHANGELOG with auth-verifier route fix and SPIRE config syntax fixes
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: add cross-agent skill symlinks and update .gitignore
+
+- Add .qwen/skills and .deepcode/skills symlinks → .github/skills
+- Add QWEN.md symlink → AGENTS.md for Qwen Code project instructions
+- Update .gitignore: replace .qwen/ ignore with .qwen/tmp/ (keep skills tracked)
+- Update authentication submodule (plain HTTP dev mode, admin-ui redirect)
+
+* docs: remove HashiCorp brand references from spire branch code and docs
+
+Replace all HashiCorp/Vault brand mentions with generic Vault API references
+in code comments and ADR documentation added on this branch.
+
+* refactor(spire): deduplicate, extract helper, and document correlation_value
+
+- pki.rs: deduplicate get_issuing_ca_pem by reusing find_ca_private_key_uid
+  and flatten the 4-level nested if-let chain into a flat ?-propagated sequence.
+  Add missing inline justification comments for #[allow(clippy::...)]
+  attributes on parse_ttl_days and sign_intermediate.
+
+- transit.rs: extract key_created_response helper to eliminate duplicated
+  TransitKeyInfoWrapper literals across EC, RSA, and ML-DSA branches.
+
+- sign.rs: document that correlation_value is intentionally not applied
+  on the prehashed ECDSA path (digested_data already hashed by caller).
+
+* test(spire): add unit tests for SpireTokenCache and spire_token_middleware
+
+Add 8 tests verifying:
+- Cache: insert/lookup, miss, expiry, wrong-hash isolation
+- Middleware: cache-hit injects both SpireAuthenticatedUser and
+  AuthenticatedUser into extensions
+- Middleware: missing X-Vault-Token returns 403
+- Middleware: cache-miss + unreachable auth-verifier returns 403
+- Middleware: two different tokens get correct, distinct entity IDs
+
+Also made SpireTokenCache::lookup and ::insert pub(super) so tests
+in the child module can pre-populate the cache for middleware tests.
+
+* Add pre-flight checks
+
+* fix(spire): host-network mode for all SPIRE containers + stale process cleanup
+
+Switch all SPIRE servers and agents to network_mode: host to bypass the
+system firewall that blocks bridge→host traffic. This resolves:
+
+- DNS resolution failure for host.docker.internal
+- Port conflicts (server-b→8091, healthcheck→18090, agent-b→8083)
+- Agent attestation hanging (bridge containers couldn't reach host)
+- Stale auth-verifier/KMS processes breaking subsequent test runs
+
+Changes:
+- docker-compose.yml: all SPIRE containers use network_mode: host
+- spire-server-b.conf: bind_port 8091, health 18090
+- spire-agent-{a,b}.conf: server_address=localhost, agent-b health 8083
+- .mise/tasks/test/spire: reset_spire_state() kills stale processes on
+  ports 8443/9998; cleanup() captures agent logs
+- test_negative_scenarios.sh: placeholder script (unblocks Steps 13-15)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(spire): remove duplicate cache test functions
+
+Remove second copy of cache_insert_then_lookup, cache_lookup_miss_returns_none,
+cache_entry_expires_after_ttl, and cache_lookup_wrong_hash_returns_none that
+were duplicated during a rebase, causing E0428 compilation errors.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(spire): use correct variable names in AppRole pre-flight check
+
+APPROLE_ROLE_ID/APPROLE_SECRET_ID were only scoped to the conformance
+test subshell. The pre-flight curl must use SPIRE_ROLE_ID_A/SPIRE_SECRET_ID_A
+which are exported from the sourced secrets env file.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: spire b4
+
+* docs(spire): integrate kms.md into spire_spiffe.md; move kms_setup.sh to test_data
+
+- Absorb the customer getting-started guide (kms.md) into
+  spire_spiffe.md as a new '## Getting started (customer/operator guide)'
+  section placed between 'Quick start' and 'Configuration reference'.
+  Headings are demoted one level to fit the existing hierarchy.
+- Replace the internal PoC hostname (poc-mcds.cosmian.dev) with the
+  readable placeholder kms.example.com throughout both the doc section
+  and the setup script.
+- Move kms_setup.sh to test_data/spire/setup/kms_setup.sh (committed
+  in the submodule); update the 'See also' reference accordingly.
+- Delete the now-redundant root-level kms.md and kms_setup.sh.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* test(spire): add cross-AppRole transit key isolation tests
+
+Verify that transit keys created by one AppRole (tenant) are invisible
+and inaccessible to a different AppRole at the KMS layer:
+
+- test_transit_cross_approle_get_isolation: tenant-b cannot Get a
+  private key UID that belongs to tenant-a
+- test_transit_cross_approle_list_isolation: tenant-b's Locate returns
+  zero results when only tenant-a has keys
+- test_transit_two_tenants_see_only_own_keys: two tenants each see only
+  their own key counts
+
+All three tests operate below the HTTP layer (owner: &str) to avoid
+requiring a live auth-verifier; spire_token_middleware unit tests
+already cover identity extraction.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: make swagger public
+
+* fix(spire): detect multi-tier CA and fail loudly; fix ADR LIM-002 wording
+
+- PKI sign-intermediate now detects when the issuing CA is not
+  self-signed (multi-tier hierarchy) and returns HTTP 400 instead of
+  silently returning a truncated ca_chain that would cause SPIRE to
+  adopt the intermediate as its trust root (LIM-001).
+- ADR LIM-002: corrected rationale — Vault PKI spec §5.3 defines
+  creation_time precisely for the duplicate-key scenario that
+  whole-second precision fails to disambiguate; removed the incorrect
+  premise that SPIRE key ids are effectively unique per rotation.
+- Added creation_time precision note to spire_spiffe.md Security notes
+  so operators are aware outside the ADR.
+
+* chore: update authentication
+
+* fix: combine native auth with AppRole auth
+
+* docs: sync log-reference.md with vault_token_optional_middleware log entries
+
+Five new log entries added by commit d49e0fa7:
+- Vault-compatible API enabled (changed message format)
+- Four entries from vault_token_optional_middleware (spire_token.rs)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(spire): authenticate test harness admin ops against vault-API-enabled KMS
+
+vault_api_enabled=true now activates ensure_auth_middleware on all scopes
+(including the default KMIP scope) via use_vault_token_auth. The test harness
+calls `ckms certificates certify` to create the PKI CA key without any
+credential, which now returns 401.
+
+Fix:
+- test_data/spire/config/kms.toml: add api_token_id = "spire-test-admin-token"
+  in the [http] section to enable API-token authentication for admin calls
+- .mise/tasks/test/spire: append access_token to the ckms.toml written by
+  kms_write_ckms_conf so the PKI CA creation step is authenticated
+
+The SPIRE containers (spire-server-tenant-a/b) continue to use their AppRole
+tokens (X-Vault-Token) for transit/PKI operations — unaffected by this change.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(spire): restore default_username fallback when only vault token auth is enabled
+
+vault_token_optional_middleware is designed to be optional: it authenticates
+requests that supply X-Vault-Token but does NOT mandate that a token be present.
+Commit d49e0fa7 inadvertently included use_vault_token_auth in the
+ensure_auth_middleware condition for the default KMIP scope, the /v1/crypto scope,
+and the /tokenize scope. This broke the default_username fallback: when only
+vault_api_enabled = true (no JWT, cert, or API token configured), requests without
+X-Vault-Token now returned 401 instead of falling back to default_username.
+
+Fix: remove use_vault_token_auth from the ensure_auth_middleware condition for those
+three scopes. The vault token middleware continues to authenticate requests that do
+carry X-Vault-Token. Scopes that explicitly MUST require vault-token auth (MS-DKE,
+AWS XKS, Azure EKM) are unaffected -- they have their own auth configurations.
+
+This restores the SPIRE integration test: the test harness calls ckms certificates
+certify without a vault token to bootstrap the PKI CA key before AppRoles are
+provisioned; it must succeed via default_username = "admin".
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(spire): deduplicate middleware, error checks, and error messages
+
+- spire_token.rs: extract shared process_vault_token() from two nearly
+  identical middleware functions (AbsentMode enum controls the only
+  divergent branch), removing ~50 lines of duplicated match logic.
+
+- approle.rs: extract check_approle_response() helper replacing 6
+  identical HTTP status-check blocks (7 lines each → 1 line call).
+
+- pki.rs: extract no_ca_cert_error() replacing 4 identical 6-line
+  error strings; fix 4 redundant || no_ca_cert_error() closures.
+
+3 code files changed, 134 insertions(+), 162 deletions(-)
+Tests: 24/24 passed, clippy: zero warnings.
+
+* feat(skills): add rust-error-propagation, actix-web-middleware-audit, rust-async-refactor
+
+Three new agent skills for code-quality automation, imported from
+awesomeskill.ai recommendations:
+
+- rust-error-propagation: audits Result propagation chains for missed ?
+  opportunities, .to_string() anti-patterns, and lost error context.
+
+- actix-web-middleware-audit: audits middleware ordering (LIFO wrap
+  evaluation), Condition guards, and extension injection across the
+  10+ scopes in start_kms_server.rs.
+
+- rust-async-refactor: detects parallelizable sequential .await chains,
+  unnecessary Arc/Box::pin, and blocking calls on async runtime.
+
+* chore: update auth submodule
+
+* refactor: light vault-pki refactor
+
+* chore: update authentication submodule to spire branch tip
+
+All CI workflows green on Cosmian/authentication#19 (spire branch):
+- CI (cargo test + cargo deny + cargo-machete): ✅
+- Packaging (Nix static/dynamic/docker): ✅
+- Admin UI (lint + unit + E2E): ✅
+
+Changes in authentication submodule since last pointer (b9d5a6ed):
+- fix(ci): replace GPL actix-governor with MIT governor rate limiter
+- fix(test): increase scheduler drain rounds from 3 to 5
+- fix(lint): remove stale eslint-disable no-await-in-loop directive
+- fix(fmt): correct rustfmt import grouping in login_rate_limit.rs
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* feat: auth verifier integration (#1013)
+
+* Auth server integration first draft
+
+* Working version
+
+* totp working version
+
+* typo fix
+
+* IdToken to session rework first draft
+
+* Formalized testing plan
+
+* Changed jwks to a cached on startup refresh on miss policy instead of every call
+
+* Cosmian Auth Server UI Integration
+
+* Cosmian Auth test suite
+
+* oidc playwright tests
+
+* Copilot review changes
+
+* Address PR review feedback
+
+* feat: add AppRole authentication with ckms + fix CI failures
+
+- Add `ckms login approle` subcommand for AppRole-based authentication
+- Add `approle_login()` helper in http_client/login.rs
+- Add `vault_token` config field and `X-Vault-Token` header injection
+- Fix P0: OAuth TLS hardcode `accept_invalid_certs: true` → false
+- Fix P0: interactive no-echo secret input for --password / --secret-id
+- Add 10+ tests for AppRole auth and login flows
+
+CI fixes:
+- Fix invalid YAML in openapi.yaml (unquoted colon in description at line 3125)
+- Fix test_toml expected TOML string (add missing [cosmian_auth] section)
+- Fix kms_public_url placed inside [http] in test_ui_auth.sh (should be top-level)
+- Restore cargo fmt formatting in swagger.rs and ui_auth.rs
+
+* fix: pre-populate pkg/package.json to guard against wasm-pack repository-field bug
+
+wasm-pack reads the existing pkg/package.json during the wasm-bindgen install
+step before regenerating it; if the repository field is a JSON object it fails
+with 'invalid type: map, expected a string'.  Pre-creating the file with a
+string-format repository entry prevents this for both 0.13.x (nix-shell) and
+0.15.x (host).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: increase auth-server and KMS readiness timeouts to 120s in test_ui_auth.sh
+
+CI runners are slower than local: auth_verifier needs up to ~90s to become
+ready on GitHub Actions. The previous 60s hard limit caused spurious failures.
+Both timeouts are now configurable via AUTH_SERVER_TIMEOUT and KMS_READY_TIMEOUT
+env vars (default 120s).
+
+* fix(test): use unique SQLite path and remove admin_ui_path in auth test config
+
+The auth server dev config uses sqlite:///tmp/path.db which can collide
+on shared CI runners. Use a unique temp path per test run instead.
+Also remove admin_ui_path since the admin UI isn't built in CI — this
+avoids a potential hang when canonicalize() fails on the missing dir.
+
+* fix(test): skip Cosmian Auth E2E tests in FIPS mode
+
+The auth server binary is not FIPS-aware and hangs at bind() in FIPS CI
+environments. Non-FIPS covers the auth test path fully.
+
+* refactor(wip): rename leftover Cosmian Auth refs
+
+* test: add test on webui auth
+
+* fix(ci): auth verifier E2E test uses https:// instead of http://
+
+The auth verifier dev.toml enables TLS ([tls_params]), so the server starts on
+HTTPS. But test_ui_auth.sh used plain http:// URLs for both:
+1. The curl readiness check — causing connection failures
+2. The KMS auth_verifier_url config — preventing KMS from reaching it
+
+Changed both to https:// and added --insecure to curl (self-signed test certs).
+Fixes the 120s timeout 'Authentication Verifier did not become ready' in CI.
+
+* fix(build): strip ANSI escape codes from cargo deny list output
+
+The actix-codec@0.5.2 (2): MIT, Apache-2.0
+actix-cors@0.6.5 (2): MIT, Apache-2.0
+actix-files@0.6.10 (2): MIT, Apache-2.0
+actix-http@3.13.1 (2): MIT, Apache-2.0
+actix-identity@0.6.0 (2): MIT, Apache-2.0
+actix-macros@0.2.4 (2): MIT, Apache-2.0
+actix-router@0.5.4 (2): MIT, Apache-2.0
+actix-rt@2.11.0 (2): MIT, Apache-2.0
+actix-server@2.6.0 (2): MIT, Apache-2.0
+actix-service@2.0.3 (2): MIT, Apache-2.0
+actix-session@0.8.0 (2): MIT, Apache-2.0
+actix-tls@3.5.0 (2): MIT, Apache-2.0
+actix-utils@3.0.1 (2): MIT, Apache-2.0
+actix-web@4.14.0 (2): MIT, Apache-2.0
+actix-web-codegen@4.3.0 (2): MIT, Apache-2.0
+adler2@2.0.1 (3): 0BSD, MIT, Apache-2.0
+aead@0.5.2 (2): MIT, Apache-2.0
+aes@0.8.4 (2): MIT, Apache-2.0
+aes-gcm@0.10.3 (2): Apache-2.0, MIT
+aho-corasick@1.1.4 (2): Unlicense, MIT
+allocator-api2@0.2.21 (2): MIT, Apache-2.0
+android_system_properties@0.1.5 (2): MIT, Apache-2.0
+anes@0.1.6 (2): MIT, Apache-2.0
+anstream@1.0.0 (2): MIT, Apache-2.0
+anstyle@1.0.14 (2): MIT, Apache-2.0
+anstyle-parse@1.0.0 (2): MIT, Apache-2.0
+anstyle-query@1.1.5 (2): MIT, Apache-2.0
+anstyle-wincon@3.0.11 (2): MIT, Apache-2.0
+anyhow@1.0.104 (2): MIT, Apache-2.0
+asn1-rs@0.7.2 (2): MIT, Apache-2.0
+asn1-rs-derive@0.6.0 (2): MIT, Apache-2.0
+asn1-rs-impl@0.2.0 (2): MIT, Apache-2.0
+async-lock@3.4.2 (2): Apache-2.0, MIT
+async-recursion@1.1.1 (2): MIT, Apache-2.0
+async-trait@0.1.91 (2): MIT, Apache-2.0
+atomic@0.6.1 (2): Apache-2.0, MIT
+atomic-waker@1.1.2 (2): Apache-2.0, MIT
+autocfg@1.5.1 (2): Apache-2.0, MIT
+base16ct@0.2.0 (2): Apache-2.0, MIT
+base64@0.20.0 (2): MIT, Apache-2.0
+base64@0.21.7 (2): MIT, Apache-2.0
+base64@0.22.1 (2): MIT, Apache-2.0
+base64ct@1.8.3 (2): Apache-2.0, MIT
+bitflags@2.13.1 (2): MIT, Apache-2.0
+block-buffer@0.10.4 (2): MIT, Apache-2.0
+block-buffer@0.12.1 (2): MIT, Apache-2.0
+btoi@0.5.0 (2): MIT, Apache-2.0
+bumpalo@3.20.3 (2): MIT, Apache-2.0
+bytemuck@1.25.2 (3): Zlib, Apache-2.0, MIT
+byteorder@1.5.0 (2): Unlicense, MIT
+bytes@1.12.1 (1): MIT
+bytestring@1.5.1 (2): MIT, Apache-2.0
+cast@0.3.0 (2): MIT, Apache-2.0
+cc@1.4.0 (2): MIT, Apache-2.0
+cfg-if@1.0.4 (2): MIT, Apache-2.0
+chacha20@0.10.1 (2): MIT, Apache-2.0
+chrono@0.4.45 (2): MIT, Apache-2.0
+ciborium@0.2.2 (1): Apache-2.0
+ciborium-io@0.2.2 (1): Apache-2.0
+ciborium-ll@0.2.2 (1): Apache-2.0
+cipher@0.4.4 (2): MIT, Apache-2.0
+ckms@5.25.0 (1): BUSL-1.1
+clap@4.6.5 (2): MIT, Apache-2.0
+clap-config-fallback@0.1.12 (2): MIT, Apache-2.0
+clap-config-fallback-derive@0.1.12 (2): MIT, Apache-2.0
+clap_builder@4.6.5 (2): MIT, Apache-2.0
+clap_derive@4.6.4 (2): MIT, Apache-2.0
+clap_lex@1.1.0 (2): MIT, Apache-2.0
+cmov@0.5.4 (2): Apache-2.0, MIT
+colorchoice@1.0.5 (2): MIT, Apache-2.0
+console@0.15.11 (1): MIT
+console_error_panic_hook@0.1.7 (2): Apache-2.0, MIT
+const-oid@0.10.2 (2): Apache-2.0, MIT
+const-oid@0.9.6 (2): Apache-2.0, MIT
+const-random@0.1.18 (2): MIT, Apache-2.0
+const-random-macro@0.1.16 (2): MIT, Apache-2.0
+convert_case@0.10.0 (1): MIT
+convert_case@0.4.0 (1): MIT
+cookie@0.16.2 (2): MIT, Apache-2.0
+cookie@0.18.1 (2): MIT, Apache-2.0
+cookie_store@0.22.1 (2): MIT, Apache-2.0
+core-foundation@0.10.1 (2): MIT, Apache-2.0
+core-foundation-sys@0.8.7 (2): MIT, Apache-2.0
+cosmian_cng@5.25.0 (1): BUSL-1.1
+cosmian_config_utils@0.7.2 (1): BUSL-1.1
+cosmian_crypto_core@11.0.0 (1): BUSL-1.1
+cosmian_kmip@5.25.0 (1): BUSL-1.1
+cosmian_kms_access@5.25.0 (1): BUSL-1.1
+cosmian_kms_base_hsm@5.25.0 (1): BUSL-1.1
+cosmian_kms_cli_actions@5.25.0 (1): BUSL-1.1
+cosmian_kms_client@5.25.0 (1): BUSL-1.1
+cosmian_kms_client_utils@5.25.0 (1): BUSL-1.1
+cosmian_kms_client_wasm@5.25.0 (1): BUSL-1.1
+cosmian_kms_crypto@5.25.0 (1): BUSL-1.1
+cosmian_kms_interfaces@5.25.0 (1): BUSL-1.1
+cosmian_kms_server@5.25.0 (1): BUSL-1.1
+cosmian_kms_server_database@5.25.0 (1): BUSL-1.1
+cosmian_logger@0.8.1 (1): BUSL-1.1
+cosmian_pkcs11@5.25.0 (1): BUSL-1.1
+cosmian_pkcs11_module@5.25.0 (1): BUSL-1.1
+cpufeatures@0.2.17 (2): MIT, Apache-2.0
+cpufeatures@0.3.0 (2): MIT, Apache-2.0
+crc32fast@1.5.0 (2): MIT, Apache-2.0
+criterion@0.6.0 (2): Apache-2.0, MIT
+criterion-plot@0.5.0 (2): MIT, Apache-2.0
+crossbeam-channel@0.5.16 (2): MIT, Apache-2.0
+crossbeam-epoch@0.9.20 (2): MIT, Apache-2.0
+crossbeam-queue@0.3.13 (2): MIT, Apache-2.0
+crossbeam-utils@0.8.22 (2): MIT, Apache-2.0
+crunchy@0.2.4 (1): MIT
+crypt2pay_pkcs11_loader@5.25.0 (1): BUSL-1.1
+crypto-bigint@0.5.5 (2): Apache-2.0, MIT
+crypto-common@0.1.7 (2): MIT, Apache-2.0
+crypto-common@0.2.2 (2): MIT, Apache-2.0
+csv@1.4.0 (2): Unlicense, MIT
+csv-core@0.1.13 (2): Unlicense, MIT
+ctr@0.9.2 (2): MIT, Apache-2.0
+ctutils@0.4.2 (2): Apache-2.0, MIT
+curve25519-dalek@4.1.3 (1): BSD-3-Clause
+curve25519-dalek-derive@0.1.1 (2): MIT, Apache-2.0
+darling@0.21.3 (1): MIT
+darling_core@0.21.3 (1): MIT
+darling_macro@0.21.3 (1): MIT
+dashmap@6.2.1 (1): MIT
+data-encoding@2.11.0 (1): MIT
+deadpool@0.12.3 (2): MIT, Apache-2.0
+deadpool-postgres@0.14.1 (2): MIT, Apache-2.0
+deadpool-runtime@0.1.4 (2): MIT, Apache-2.0
+der@0.7.10 (2): Apache-2.0, MIT
+der-parser@10.0.0 (2): MIT, Apache-2.0
+der_derive@0.7.3 (2): Apache-2.0, MIT
+deranged@0.5.8 (2): MIT, Apache-2.0
+derive_more@0.99.20 (1): MIT
+derive_more@2.1.1 (1): MIT
+derive_more-impl@2.1.1 (1): MIT
+dialoguer@0.11.0 (1): MIT
+digest@0.10.7 (2): MIT, Apache-2.0
+digest@0.11.3 (2): MIT, Apache-2.0
+displaydoc@0.2.7 (2): MIT, Apache-2.0
+dlv-list@0.5.2 (2): MIT, Apache-2.0
+document-features@0.2.12 (2): MIT, Apache-2.0
+dotenvy@0.15.7 (1): MIT
+ecdsa@0.16.9 (2): Apache-2.0, MIT
+ed25519@2.2.3 (2): Apache-2.0, MIT
+ed25519-dalek@2.2.0 (1): BSD-3-Clause
+either@1.17.0 (2): MIT, Apache-2.0
+elliptic-curve@0.13.8 (2): Apache-2.0, MIT
+encode_unicode@1.0.0 (2): Apache-2.0, MIT
+encoding_rs@0.8.35 (3): Apache-2.0, MIT, BSD-3-Clause
+equivalent@1.0.2 (2): Apache-2.0, MIT
+errno@0.3.14 (2): MIT, Apache-2.0
+etcetera@0.8.0 (2): MIT, Apache-2.0
+event-listener@5.4.2 (2): Apache-2.0, MIT
+event-listener-strategy@0.5.4 (2): Apache-2.0, MIT
+fallible-iterator@0.2.0 (2): MIT, Apache-2.0
+fallible-iterator@0.3.0 (2): MIT, Apache-2.0
+fallible-streaming-iterator@0.1.9 (2): MIT, Apache-2.0
+fastrand@2.5.0 (2): Apache-2.0, MIT
+ff@0.13.1 (2): MIT, Apache-2.0
+fiat-crypto@0.2.9 (3): MIT, Apache-2.0, BSD-1-Clause
+figment@0.10.19 (2): MIT, Apache-2.0
+find-msvc-tools@0.1.9 (2): MIT, Apache-2.0
+flagset@0.4.7 (1): Apache-2.0
+flate2@1.1.9 (2): MIT, Apache-2.0
+fnv@1.0.7 (2): Apache-2.0, MIT
+foldhash@0.1.5 (1): Zlib
+foldhash@0.2.0 (1): Zlib
+foreign-types@0.3.2 (2): MIT, Apache-2.0
+foreign-types-shared@0.1.1 (2): MIT, Apache-2.0
+form_urlencoded@1.2.2 (2): MIT, Apache-2.0
+futures@0.3.33 (2): MIT, Apache-2.0
+futures-channel@0.3.33 (2): MIT, Apache-2.0
+futures-core@0.3.33 (2): MIT, Apache-2.0
+futures-executor@0.3.33 (2): MIT, Apache-2.0
+futures-io@0.3.33 (2): MIT, Apache-2.0
+futures-macro@0.3.33 (2): MIT, Apache-2.0
+futures-sink@0.3.33 (2): MIT, Apache-2.0
+futures-task@0.3.33 (2): MIT, Apache-2.0
+futures-timer@3.0.4 (2): MIT, Apache-2.0
+futures-util@0.3.33 (2): MIT, Apache-2.0
+fuzzy-matcher@0.3.7 (1): MIT
+generic-array@0.14.7 (1): MIT
+getrandom@0.2.17 (2): MIT, Apache-2.0
+getrandom@0.3.4 (2): MIT, Apache-2.0
+getrandom@0.4.3 (2): MIT, Apache-2.0
+ghash@0.5.1 (2): Apache-2.0, MIT
+governor@0.10.4 (1): MIT
+group@0.13.0 (2): MIT, Apache-2.0
+h2@0.3.27 (1): MIT
+h2@0.4.15 (1): MIT
+half@2.7.1 (2): MIT, Apache-2.0
+hashbrown@0.14.5 (2): MIT, Apache-2.0
+hashbrown@0.15.5 (2): MIT, Apache-2.0
+hashbrown@0.16.1 (2): MIT, Apache-2.0
+hashbrown@0.17.1 (2): MIT, Apache-2.0
+hashlink@0.10.0 (2): MIT, Apache-2.0
+heck@0.5.0 (2): MIT, Apache-2.0
+hermit-abi@0.5.2 (2): MIT, Apache-2.0
+hex@0.4.3 (2): MIT, Apache-2.0
+hkdf@0.12.4 (2): MIT, Apache-2.0
+hmac@0.12.1 (2): MIT, Apache-2.0
+hmac@0.13.0 (2): MIT, Apache-2.0
+home@0.5.12 (2): MIT, Apache-2.0
+http@0.2.12 (2): MIT, Apache-2.0
+http@1.5.0 (2): MIT, Apache-2.0
+http-body@1.1.0 (1): MIT
+http-body-util@0.1.4 (1): MIT
+http-range@0.1.5 (1): MIT
+httparse@1.10.1 (2): MIT, Apache-2.0
+httpdate@1.0.3 (2): MIT, Apache-2.0
+hybrid-array@0.4.14 (2): MIT, Apache-2.0
+hyper@1.11.0 (1): MIT
+hyper-openssl@0.10.2 (2): MIT, Apache-2.0
+hyper-rustls@0.27.9 (3): Apache-2.0, ISC, MIT
+hyper-timeout@0.5.2 (2): MIT, Apache-2.0
+hyper-tls@0.6.0 (2): MIT, Apache-2.0
+hyper-util@0.1.20 (1): MIT
+iana-time-zone@0.1.65 (2): MIT, Apache-2.0
+iana-time-zone-haiku@0.1.2 (2): MIT, Apache-2.0
+icu_collections@2.2.0 (1): Unicode-3.0
+icu_locale_core@2.2.0 (1): Unicode-3.0
+icu_normalizer@2.2.0 (1): Unicode-3.0
+icu_normalizer_data@2.2.0 (1): Unicode-3.0
+icu_properties@2.2.0 (1): Unicode-3.0
+icu_properties_data@2.2.0 (1): Unicode-3.0
+icu_provider@2.2.0 (1): Unicode-3.0
+ident_case@1.0.1 (2): MIT, Apache-2.0
+idna@1.1.0 (2): MIT, Apache-2.0
+idna_adapter@1.2.2 (2): Apache-2.0, MIT
+impl-more@0.1.9 (2): MIT, Apache-2.0
+impl-more@0.3.5 (2): MIT, Apache-2.0
+indexmap@2.14.0 (2): Apache-2.0, MIT
+inout@0.1.4 (2): MIT, Apache-2.0
+ipnet@2.12.0 (2): MIT, Apache-2.0
+is_terminal_polyfill@1.70.2 (2): MIT, Apache-2.0
+itertools@0.10.5 (2): MIT, Apache-2.0
+itertools@0.13.0 (2): MIT, Apache-2.0
+itertools@0.14.0 (2): MIT, Apache-2.0
+itoa@1.0.18 (2): MIT, Apache-2.0
+js-sys@0.3.85 (2): MIT, Apache-2.0
+jsonwebtoken@10.4.0 (1): MIT
+keccak@0.1.6 (2): Apache-2.0, MIT
+keyed_priority_queue@0.4.2 (1): MIT
+kmip-derive@5.25.0 (1): BUSL-1.1
+language-tags@0.3.2 (2): MIT, Apache-2.0
+lazy_static@1.5.0 (2): MIT, Apache-2.0
+leb128@0.2.7 (2): MIT, Apache-2.0
+libc@0.2.189 (2): MIT, Apache-2.0
+libloading@0.8.9 (1): ISC
+libm@0.2.16 (1): MIT
+libredox@0.1.18 (1): MIT
+libsqlite3-sys@0.35.0 (1): MIT
+libz-sys@1.1.29 (2): MIT, Apache-2.0
+linked-hash-map@0.5.6 (2): MIT, Apache-2.0
+linked_hash_set@0.1.6 (1): Apache-2.0
+linux-raw-sys@0.12.1 (3): Apache-2.0 WITH LLVM-exception, Apache-2.0, MIT
+litemap@0.8.2 (1): Unicode-3.0
+litrs@1.0.0 (2): MIT, Apache-2.0
+local-waker@0.1.4 (2): MIT, Apache-2.0
+lock_api@0.4.14 (2): MIT, Apache-2.0
+log@0.4.33 (2): MIT, Apache-2.0
+lru@0.16.4 (1): MIT
+lru@0.18.1 (1): MIT
+matchers@0.2.0 (1): MIT
+md-5@0.11.0 (2): MIT, Apache-2.0
+memchr@2.8.3 (2): Unlicense, MIT
+mime@0.3.17 (2): MIT, Apache-2.0
+mime_guess@2.0.5 (1): MIT
+minimal-lexical@0.2.1 (2): MIT, Apache-2.0
+miniz_oxide@0.8.9 (3): MIT, Zlib, Apache-2.0
+mio@1.2.2 (1): MIT
+moka@0.12.15 (2): MIT, Apache-2.0
+mysql_async@0.37.0 (2): MIT, Apache-2.0
+mysql_common@0.37.3 (2): MIT, Apache-2.0
+native-tls@0.2.18 (2): MIT, Apache-2.0
+nom@7.1.3 (1): MIT
+nonzero_ext@0.3.0 (1): Apache-2.0
+nu-ansi-term@0.50.3 (1): MIT
+num-bigint@0.4.8 (2): MIT, Apache-2.0
+num-bigint-dig@0.8.6 (2): MIT, Apache-2.0
+num-conv@0.2.2 (2): MIT, Apache-2.0
+num-integer@0.1.46 (2): MIT, Apache-2.0
+num-iter@0.1.46 (2): MIT, Apache-2.0
+num-traits@0.2.19 (2): MIT, Apache-2.0
+num_cpus@1.17.0 (2): MIT, Apache-2.0
+num_threads@0.1.7 (2): MIT, Apache-2.0
+oauth2@5.0.0 (2): MIT, Apache-2.0
+objc2-core-foundation@0.3.2 (3): Zlib, Apache-2.0, MIT
+objc2-system-configuration@0.3.2 (3): Zlib, Apache-2.0, MIT
+oid-registry@0.8.1 (2): MIT, Apache-2.0
+once_cell@1.21.4 (2): MIT, Apache-2.0
+once_cell_polyfill@1.70.2 (2): MIT, Apache-2.0
+oorandom@11.1.5 (1): MIT
+opaque-debug@0.3.1 (2): MIT, Apache-2.0
+openssl@0.10.81 (1): Apache-2.0
+openssl-macros@0.1.1 (2): MIT, Apache-2.0
+openssl-probe@0.2.1 (2): MIT, Apache-2.0
+openssl-sys@0.9.117 (1): MIT
+opentelemetry@0.32.0 (1): Apache-2.0
+opentelemetry-appender-tracing@0.32.0 (1): Apache-2.0
+opentelemetry-http@0.32.0 (1): Apache-2.0
+opentelemetry-otlp@0.32.0 (1): Apache-2.0
+opentelemetry-proto@0.32.0 (1): Apache-2.0
+opentelemetry-semantic-conventions@0.32.1 (1): Apache-2.0
+opentelemetry_sdk@0.32.1 (1): Apache-2.0
+ordered-multimap@0.7.3 (1): MIT
+p256@0.13.2 (2): Apache-2.0, MIT
+p384@0.13.1 (2): Apache-2.0, MIT
+parking@2.2.1 (2): Apache-2.0, MIT
+parking_lot@0.12.5 (2): MIT, Apache-2.0
+parking_lot_core@0.9.12 (2): MIT, Apache-2.0
+pem@3.0.6 (1): MIT
+pem-rfc7468@0.7.0 (2): Apache-2.0, MIT
+percent-encoding@2.3.2 (2): MIT, Apache-2.0
+phf@0.13.1 (1): MIT
+phf_shared@0.13.1 (1): MIT
+pin-project@1.1.13 (2): Apache-2.0, MIT
+pin-project-internal@1.1.13 (2): Apache-2.0, MIT
+pin-project-lite@0.2.17 (2): Apache-2.0, MIT
+pkcs1@0.7.5 (2): Apache-2.0, MIT
+pkcs11-sys@0.2.25 (1): Apache-2.0
+pkcs8@0.10.2 (2): Apache-2.0, MIT
+pkg-config@0.3.33 (2): MIT, Apache-2.0
+polyval@0.6.2 (2): Apache-2.0, MIT
+portable-atomic@1.14.0 (2): Apache-2.0, MIT
+postgres-openssl@0.5.3 (2): MIT, Apache-2.0
+postgres-protocol@0.6.12 (2): MIT, Apache-2.0
+postgres-types@0.2.14 (2): MIT, Apache-2.0
+potential_utf@0.1.5 (1): Unicode-3.0
+powerfmt@0.2.0 (2): MIT, Apache-2.0
+ppv-lite86@0.2.21 (2): MIT, Apache-2.0
+primeorder@0.13.6 (2): Apache-2.0, MIT
+proc-macro2@1.0.107 (2): MIT, Apache-2.0
+prost@0.14.4 (1): Apache-2.0
+prost-derive@0.14.4 (1): Apache-2.0
+prost-types@0.14.4 (1): Apache-2.0
+proteccio_pkcs11_loader@5.25.0 (1): BUSL-1.1
+psl-types@2.0.11 (2): MIT, Apache-2.0
+publicsuffix@2.3.0 (2): MIT, Apache-2.0
+quanta@0.12.6 (1): MIT
+quick-xml@0.41.0 (1): MIT
+quote@1.0.47 (2): MIT, Apache-2.0
+r-efi@5.3.0 (3): MIT, Apache-2.0, LGPL-2.1-or-later
+r-efi@6.0.0 (3): MIT, Apache-2.0, LGPL-2.1-or-later
+rand@0.10.2 (2): MIT, Apache-2.0
+rand@0.8.7 (2): MIT, Apache-2.0
+rand@0.9.5 (2): MIT, Apache-2.0
+rand_chacha@0.3.1 (2): MIT, Apache-2.0
+rand_chacha@0.9.0 (2): MIT, Apache-2.0
+rand_core@0.10.1 (2): MIT, Apache-2.0
+rand_core@0.6.4 (2): MIT, Apache-2.0
+rand_core@0.9.5 (2): MIT, Apache-2.0
+raw-cpuid@11.6.0 (1): MIT
+rawsql@0.1.1 (1): MIT
+redox_syscall@0.5.18 (1): MIT
+regex@1.13.1 (2): MIT, Apache-2.0
+regex-automata@0.4.16 (2): MIT, Apache-2.0
+regex-lite@0.1.9 (2): MIT, Apache-2.0
+regex-syntax@0.8.11 (2): MIT, Apache-2.0
+reqwest@0.12.28 (2): MIT, Apache-2.0
+reqwest@0.13.4 (2): MIT, Apache-2.0
+rfc6979@0.4.0 (2): Apache-2.0, MIT
+ring@0.16.20 (3): MIT, ISC, OpenSSL
+ring@0.17.14 (2): Apache-2.0, ISC
+rsa@0.9.10 (2): MIT, Apache-2.0
+rusqlite@0.37.0 (1): MIT
+rust-ini@0.21.3 (1): MIT
+rustc_version@0.4.1 (2): MIT, Apache-2.0
+rusticata-macros@4.1.0 (2): MIT, Apache-2.0
+rustix@1.1.4 (3): Apache-2.0 WITH LLVM-exception, Apache-2.0, MIT
+rustls@0.23.43 (3): Apache-2.0, ISC, MIT
+rustls-pki-types@1.15.1 (2): MIT, Apache-2.0
+rustls-webpki@0.103.13 (1): ISC
+rustversion@1.0.23 (2): MIT, Apache-2.0
+ryu@1.0.23 (2): Apache-2.0, BSL-1.0
+same-file@1.0.6 (2): Unlicense, MIT
+saturating@0.1.0 (1): MIT
+schannel@0.1.29 (1): MIT
+scopeguard@1.2.0 (2): MIT, Apache-2.0
+scratchstack-aws-principal@0.3.4 (2): MIT, Apache-2.0
+scratchstack-aws-signature@0.10.6 (2): MIT, Apache-2.0
+sec1@0.7.3 (2): Apache-2.0, MIT
+security-framework@3.7.0 (2): MIT, Apache-2.0
+security-framework-sys@2.17.0 (2): MIT, Apache-2.0
+semver@1.0.28 (2): MIT, Apache-2.0
+serde@1.0.229 (2): MIT, Apache-2.0
+serde-wasm-bindgen@0.6.5 (1): MIT
+serde_core@1.0.229 (2): MIT, Apache-2.0
+serde_derive@1.0.229 (2): MIT, Apache-2.0
+serde_ignored@0.1.14 (2): MIT, Apache-2.0
+serde_json@1.0.151 (2): MIT, Apache-2.0
+serde_path_to_error@0.1.20 (2): MIT, Apache-2.0
+serde_spanned@0.6.9 (2): MIT, Apache-2.0
+serde_spanned@1.1.1 (2): MIT, Apache-2.0
+serde_urlencoded@0.7.1 (2): MIT, Apache-2.0
+serde_yaml@0.9.34+deprecated (2): MIT, Apache-2.0
+sha1@0.10.7 (2): MIT, Apache-2.0
+sha2@0.10.9 (2): MIT, Apache-2.0
+sha2@0.11.0 (2): MIT, Apache-2.0
+sha3@0.10.9 (2): MIT, Apache-2.0
+sharded-slab@0.1.7 (1): MIT
+shell-words@1.1.1 (2): MIT, Apache-2.0
+shlex@2.0.1 (2): MIT, Apache-2.0
+signal-hook-registry@1.4.8 (2): MIT, Apache-2.0
+signature@2.2.0 (2): Apache-2.0, MIT
+simd-adler32@0.3.10 (1): MIT
+simple_asn1@0.6.4 (1): ISC
+siphasher@1.0.3 (2): MIT, Apache-2.0
+slab@0.4.12 (1): MIT
+smallvec@1.15.2 (2): MIT, Apache-2.0
+smartcardhsm_pkcs11_loader@5.25.0 (1): BUSL-1.1
+socket2@0.5.10 (2): MIT, Apache-2.0
+socket2@0.6.5 (2): MIT, Apache-2.0
+softhsm2_pkcs11_loader@5.25.0 (1): BUSL-1.1
+spin@0.5.2 (1): MIT
+spin@0.9.9 (1): MIT
+spinning_top@0.3.0 (2): MIT, Apache-2.0
+spki@0.7.3 (2): Apache-2.0, MIT
+stable_deref_trait@1.2.1 (2): MIT, Apache-2.0
+stringprep@0.1.5 (2): MIT, Apache-2.0
+strsim@0.11.1 (1): MIT
+strum@0.27.2 (1): MIT
+strum@0.28.0 (1): MIT
+strum_macros@0.27.2 (1): MIT
+strum_macros@0.28.0 (1): MIT
+subtle@2.6.1 (1): BSD-3-Clause
+symlink@0.1.0 (2): MIT, Apache-2.0
+syn@2.0.119 (2): MIT, Apache-2.0
+syn@3.0.3 (2): MIT, Apache-2.0
+sync_wrapper@1.0.2 (1): Apache-2.0
+synstructure@0.13.2 (1): MIT
+syslog-tracing@0.3.1 (1): MIT
+tagptr@0.2.0 (2): MIT, Apache-2.0
+tempfile@3.27.0 (2): MIT, Apache-2.0
+test_kms_server@5.25.0 (1): BUSL-1.1
+thiserror@1.0.69 (2): MIT, Apache-2.0
+thiserror@2.0.19 (2): MIT, Apache-2.0
+thiserror-impl@1.0.69 (2): MIT, Apache-2.0
+thiserror-impl@2.0.19 (2): MIT, Apache-2.0
+thread_local@1.1.10 (2): MIT, Apache-2.0
+time@0.3.54 (2): MIT, Apache-2.0
+time-core@0.1.9 (2): MIT, Apache-2.0
+time-macros@0.2.32 (2): MIT, Apache-2.0
+tiny-keccak@2.0.2 (1): CC0-1.0
+tinystr@0.8.3 (1): Unicode-3.0
+tinytemplate@1.2.1 (2): Apache-2.0, MIT
+tinyvec@1.12.0 (3): Zlib, Apache-2.0, MIT
+tinyvec_macros@0.1.1 (3): MIT, Apache-2.0, Zlib
+tokio@1.53.1 (1): MIT
+tokio-macros@2.7.2 (1): MIT
+tokio-native-tls@0.3.1 (1): MIT
+tokio-openssl@0.6.5 (2): MIT, Apache-2.0
+tokio-postgres@0.7.18 (2): MIT, Apache-2.0
+tokio-rusqlite@0.7.0 (1): MIT
+tokio-rustls@0.26.4 (2): MIT, Apache-2.0
+tokio-stream@0.1.19 (1): MIT
+tokio-util@0.7.19 (1): MIT
+toml@0.8.23 (2): MIT, Apache-2.0
+toml@0.9.12+spec-1.1.0 (2): MIT, Apache-2.0
+toml_datetime@0.6.11 (2): MIT, Apache-2.0
+toml_datetime@0.7.5+spec-1.1.0 (2): MIT, Apache-2.0
+toml_edit@0.22.27 (2): MIT, Apache-2.0
+toml_parser@1.1.3+spec-1.1.0 (2): MIT, Apache-2.0
+toml_write@0.1.2 (2): MIT, Apache-2.0
+toml_writer@1.1.2+spec-1.1.0 (2): MIT, Apache-2.0
+tonic@0.14.6 (1): MIT
+tonic-prost@0.14.6 (1): MIT
+tonic-types@0.14.6 (1): MIT
+tower@0.4.13 (1): MIT
+tower@0.5.3 (1): MIT
+tower-http@0.6.11 (1): MIT
+tower-layer@0.3.3 (1): MIT
+tower-service@0.3.3 (1): MIT
+tracing@0.1.44 (1): MIT
+tracing-appender@0.2.5 (1): MIT
+tracing-attributes@0.1.31 (1): MIT
+tracing-core@0.1.36 (1): MIT
+tracing-error@0.2.1 (1): MIT
+tracing-log@0.2.0 (1): MIT
+tracing-opentelemetry@0.33.0 (1): MIT
+tracing-subscriber@0.3.23 (1): MIT
+try-lock@0.2.5 (1): MIT
+twox-hash@2.1.3 (1): MIT
+typenum@1.20.1 (2): MIT, Apache-2.0
+uncased@0.9.10 (2): MIT, Apache-2.0
+unicase@2.9.0 (2): MIT, Apache-2.0
+unicode-bidi@0.3.18 (2): MIT, Apache-2.0
+unicode-ident@1.0.24 (3): MIT, Apache-2.0, Unicode-3.0
+unicode-normalization@0.1.25 (2): MIT, Apache-2.0
+unicode-properties@0.1.4 (2): MIT, Apache-2.0
+unicode-segmentation@1.13.3 (2): MIT, Apache-2.0
+unicode-width@0.2.2 (2): MIT, Apache-2.0
+unicode-xid@0.2.6 (2): MIT, Apache-2.0
+universal-hash@0.5.1 (2): MIT, Apache-2.0
+unsafe-libyaml@0.2.11 (1): MIT
+untrusted@0.7.1 (1): ISC
+untrusted@0.9.0 (1): ISC
+url@2.5.8 (2): MIT, Apache-2.0
+utf8_iter@1.0.4 (2): Apache-2.0, MIT
+utf8parse@0.2.2 (2): Apache-2.0, MIT
+utimaco_pkcs11_loader@5.25.0 (1): BUSL-1.1
+uuid@1.11.1 (2): Apache-2.0, MIT
+v_htmlescape@0.15.8 (2): MIT, Apache-2.0
+vcpkg@0.2.15 (2): MIT, Apache-2.0
+version_check@0.9.5 (2): MIT, Apache-2.0
+walkdir@2.5.0 (2): Unlicense, MIT
+want@0.3.1 (1): MIT
+wasi@0.11.1+wasi-snapshot-preview1 (3): Apache-2.0 WITH LLVM-exception, Apache-2.0, MIT
+wasi@0.14.7+wasi-0.2.4 (3): Apache-2.0 WITH LLVM-exception, Apache-2.0, MIT
+wasip2@1.0.4+wasi-0.2.12 (3): Apache-2.0 WITH LLVM-exception, Apache-2.0, MIT
+wasite@1.0.2 (3): Apache-2.0, BSL-1.0, MIT
+wasm-bindgen@0.2.108 (2): MIT, Apache-2.0
+wasm-bindgen-futures@0.4.58 (2): MIT, Apache-2.0
+wasm-bindgen-macro@0.2.108 (2): MIT, Apache-2.0
+wasm-bindgen-macro-support@0.2.108 (2): MIT, Apache-2.0
+wasm-bindgen-shared@0.2.108 (2): MIT, Apache-2.0
+web-sys@0.3.85 (2): MIT, Apache-2.0
+web-time@1.1.0 (2): MIT, Apache-2.0
+webpki-roots@1.0.9 (1): CDLA-Permissive-2.0
+whoami@2.1.2 (3): Apache-2.0, BSL-1.0, MIT
+widestring@1.2.1 (2): MIT, Apache-2.0
+winapi@0.3.9 (2): MIT, Apache-2.0
+winapi-i686-pc-windows-gnu@0.4.0 (2): MIT, Apache-2.0
+winapi-util@0.1.11 (2): Unlicense, MIT
+winapi-x86_64-pc-windows-gnu@0.4.0 (2): MIT, Apache-2.0
+windows-core@0.62.2 (2): MIT, Apache-2.0
+windows-implement@0.60.2 (2): MIT, Apache-2.0
+windows-interface@0.59.3 (2): MIT, Apache-2.0
+windows-link@0.2.1 (2): MIT, Apache-2.0
+windows-result@0.4.1 (2): MIT, Apache-2.0
+windows-service@0.8.1 (2): MIT, Apache-2.0
+windows-strings@0.5.1 (2): MIT, Apache-2.0
+windows-sys@0.48.0 (2): MIT, Apache-2.0
+windows-sys@0.52.0 (2): MIT, Apache-2.0
+windows-sys@0.59.0 (2): MIT, Apache-2.0
+windows-sys@0.61.2 (2): MIT, Apache-2.0
+windows-targets@0.48.5 (2): MIT, Apache-2.0
+windows-targets@0.52.6 (2): MIT, Apache-2.0
+windows_aarch64_gnullvm@0.48.5 (2): MIT, Apache-2.0
+windows_aarch64_gnullvm@0.52.6 (2): MIT, Apache-2.0
+windows_aarch64_msvc@0.48.5 (2): MIT, Apache-2.0
+windows_aarch64_msvc@0.52.6 (2): MIT, Apache-2.0
+windows_i686_gnu@0.48.5 (2): MIT, Apache-2.0
+windows_i686_gnu@0.52.6 (2): MIT, Apache-2.0
+windows_i686_gnullvm@0.52.6 (2): MIT, Apache-2.0
+windows_i686_msvc@0.48.5 (2): MIT, Apache-2.0
+windows_i686_msvc@0.52.6 (2): MIT, Apache-2.0
+windows_x86_64_gnu@0.48.5 (2): MIT, Apache-2.0
+windows_x86_64_gnu@0.52.6 (2): MIT, Apache-2.0
+windows_x86_64_gnullvm@0.48.5 (2): MIT, Apache-2.0
+windows_x86_64_gnullvm@0.52.6 (2): MIT, Apache-2.0
+windows_x86_64_msvc@0.48.5 (2): MIT, Apache-2.0
+windows_x86_64_msvc@0.52.6 (2): MIT, Apache-2.0
+winnow@0.7.15 (1): MIT
+winnow@1.0.4 (1): MIT
+wit-bindgen@0.57.1 (3): Apache-2.0 WITH LLVM-exception, Apache-2.0, MIT
+writeable@0.6.3 (1): Unicode-3.0
+x509-cert@0.2.5 (2): Apache-2.0, MIT
+x509-parser@0.17.0 (2): MIT, Apache-2.0
+yoke@0.8.3 (1): Unicode-3.0
+yoke-derive@0.8.2 (1): Unicode-3.0
+zerocopy@0.8.55 (3): BSD-2-Clause, Apache-2.0, MIT
+zerocopy-derive@0.8.55 (3): BSD-2-Clause, Apache-2.0, MIT
+zerofrom@0.1.8 (1): Unicode-3.0
+zerofrom-derive@0.1.7 (1): Unicode-3.0
+zeroize@1.9.0 (2): Apache-2.0, MIT
+zeroize_derive@1.5.0 (2): Apache-2.0, MIT
+zerotrie@0.2.4 (1): Unicode-3.0
+zerovec@0.11.6 (1): Unicode-3.0
+zerovec-derive@0.11.3 (1): Unicode-3.0
+zmij@1.0.23 (1): MIT human-format output contains ANSI color
+escape codes. When redirected to sbom/licenses.txt, these codes were
+committed verbatim, making the file harder to read and diff.
+
+Pipe through  in both the release workflow
+and the pre-commit hook to produce clean plain-text output.
+
+* fix: security review
+
+- Update authentication submodule to include all F-001..F-011 security fixes:
+  CookieAuthSameServer on admin scopes, random Argon2 salt, rate limiting,
+  SSRF guard, CORS restriction, audit logging, and dev credential hygiene
+- KMS middlewares: hardening and improvements across auth layers
+  (api_token, auth_verifier/token, ensure_auth, jwks, jwt_config,
+  jwt_token_auth, session_auth, spire_token, tls_auth)
+- KMS permissions: access-control improvements
+- KMS routes: spire/auth_proxy and google_cse/jwt hardening
+- KMS server: start_kms_server.rs middleware ordering and security warnings
+- Update log-reference.md with 7 new security-warning log entries
+- Include threat model analysis artifacts (authentication submodule scope)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: update authentication repo
+
+* chore: update test_data repo
+
+* feat: migrate to Mdbook (#1066)
+
+* chore: update authentication submodule to spire branch tip
+
+All CI workflows green on Cosmian/authentication#19 (spire branch):
+- CI (cargo test + cargo deny + cargo-machete): ✅
+- Packaging (Nix static/dynamic/docker): ✅
+- Admin UI (lint + unit + E2E): ✅
+
+Changes in authentication submodule since last pointer:
+- fix(ci): replace GPL actix-governor with MIT governor rate limiter
+- fix(test): increase scheduler drain rounds from 3 to 5
+- fix(lint): remove stale eslint-disable no-await-in-loop directive
+- fix(fmt): correct rustfmt import grouping in login_rate_limit.rs
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: mdbook migration
+
+* fix(docs): correct openapi.md path in mdbook SUMMARY.md
+
+The OpenAPI page lives under integrations/, not kmip_support/.
+Fixes mdbook build error: 'Chapter file not found, kmip_support/openapi.md'
+
+Co-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>
+
+* fix(docs): remove MkDocs [TOC] markers and add spire_spiffe to SUMMARY
+
+- Remove [TOC] from 17 files: MkDocs-specific syntax that mdbook-linkcheck
+  flags as incomplete links
+- Add missing integrations/spire_spiffe.md entry to SUMMARY.md
+
+Co-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>
+
+* fix(docs): remove ADR link from spire_spiffe.md
+
+ADRs must not be linked in the mdbook build. The link to
+adr/2026-07-26-spire-spiffe-via-vault-api.md caused linkcheck
+to fail because ADR files are not included in SUMMARY.md.
+
+Co-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>
+
+* fix(docs): exclude readthedocs.io from linkcheck
+
+readthedocs.io returns 429 Too Many Requests to automated crawlers.
+Add it to the linkcheck exclude list alongside other rate-limiting sites.
+
+Co-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: charming_wicket <235307685+charming-wicket-5502@users.noreply.github.com>
+Co-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>
+
+---------
+
+Co-authored-by: Manuthor <emmanuel.coste@cosmian.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Manuthor <32013169+Manuthor@users.noreply.github.com>
+Co-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Co-authored-by: HatemMn <19950216+HatemMn@users.noreply.github.com>
+Co-authored-by: serene-kitfisto-8899 <cscm@t16.labs.csquad.lan>
+Co-authored-by: charming_wicket <235307685+charming-wicket-5502@users.noreply.github.com>
+Co-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>

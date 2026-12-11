@@ -1,0 +1,49 @@
+Cosmian/kms  b33837545f206e8ae6f6c2ec1db8c4b1aa6e8f4f
+https://github.com/Cosmian/kms/commit/b33837545f206e8ae6f6c2ec1db8c4b1aa6e8f4f
+window=after point_index=187 adoption=False
+matched terms: refactor_dup_or_repeated
+matched text: refactor. * fix: log ref * fix: merge duplicate
+========================================================================
+feat(audit): seal And roll (#1126)
+
+* feat: huge commit
+
+* ci: fix ci
+
+* test: reject mode audit middleware coverage
+
+* Revert "test: reject mode audit middleware coverage"
+
+This reverts commit 79299d28a0755ad9aa92219a4641be148e0cd655.
+
+* test: add rejection mode tests
+
+* feat: add max size
+
+* fix: log index
+
+* feat: working
+
+* fix: clippy and ci fixes
+
+* fix: post rebase fixes
+
+retrieve_objects() now takes ObjectHandle<'_> instead of &str after
+develop's database API refactor.
+
+* fix: log ref
+
+* fix: merge duplicate mod tests blocks in server_params.rs
+
+Two separate #[cfg(test)] mod tests blocks (CORS defaults tests and
+audit_file_max_size_bytes tests) were declared in the same file,
+causing E0428 (duplicate module definition). Merged into a single
+mod tests block with combined imports and clippy allows.
+
+* review fixes
+
+* fix: uniformize ADRs
+
+---------
+
+Co-authored-by: Manuthor <emmanuel.coste@cosmian.com>

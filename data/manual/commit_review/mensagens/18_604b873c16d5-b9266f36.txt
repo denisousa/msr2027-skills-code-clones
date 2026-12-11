@@ -1,0 +1,240 @@
+hardisgroupcom/vscode-sfdx-hardis  604b873c16d5b1cea3ed03991c8d7252fcb6fa26
+https://github.com/hardisgroupcom/vscode-sfdx-hardis/commit/604b873c16d5b1cea3ed03991c8d7252fcb6fa26
+window=after point_index=58 adoption=False
+matched terms: remove_duplication
+matched text: removes a duplicated
+========================================================================
+feat(design): finish the v8 design system and automate the documentation screenshots (#471)
+
+* feat(screenshots): automate the regeneration of the documentation screenshots
+
+Every screenshot of the extension in the sfdx-hardis documentation was taken by
+hand, so they all still showed the previous design. `yarn screenshots` now
+regenerates them: it drives a real VS Code (the UI test harness) over a sample
+Salesforce project served by the mocked CLI, in light theme and in English, and
+captures every LWC panel.
+
+- `test/fixtures/doc-screenshots-project`: sample project with major branch
+  configurations, SFDMU and files workspaces, installed packages and a
+  monitoring manifest, so every panel has realistic content to show
+- `sf-mock.js` gains a "docs" profile: org list, metadata, SourceMember query,
+  installed packages, the real monitoring catalog and scenarios for the three
+  User Story workflow commands
+- `test/fixtures/screenshot`: PowerShell helpers to capture, click and record
+  the window (DPI aware, cropped to the window, title bar excluded)
+- `scripts/build-doc-images.py`: crops the menu entries, draws the arrows of the
+  annotated screenshots, assembles the recordings into small animated GIFs and
+  writes everything into the documentation of the sibling repository
+- Obsolete images that nothing referenced anymore are removed from `resources`
+  and `docs`, which takes 15 MB out of the published extension package
+
+* refactor(screenshots): share the window and panel helpers, fix the linters
+
+- `window-common.ps1` holds the P/Invoke declarations, the window lookup, the
+  foreground activation and the frame geometry that the capture, click and
+  record scripts each had their own copy of
+- `runCommandAndWaitForPanel` in uiTestUtils replaces the three copies of
+  "run a command and wait for the execution panel it opens" (perf, command
+  runner and screenshot suites)
+- A capture taken while the session is locked is now detected: the recorder
+  skips those frames, the capture retries, and build-doc-images.py refuses to
+  publish a blank image instead of shipping a black screenshot
+- eslint knows about the built-in fetch API in scripts, and cspell about the
+  Salesforce identifiers of the sample project
+
+* docs(screenshots): crop to the webview when the doc image does not show the side bar
+
+- `build-doc-images.py` now knows which documentation images show only the
+  webview and crops them accordingly, instead of always writing the whole
+  window
+- The animated GIFs are recorded by hand: the automatic assembly is removed and
+  `docs/animated-gifs.md` lists the ones to re-record, what each must show,
+  where it is displayed and the recording conventions
+
+* feat(design): one design system for every panel of the extension
+
+The panels had each grown their own header, cards and buttons, with their own
+hardcoded colors: the extension looked like several products, and some texts
+were unreadable in one of the two VS Code themes.
+
+Everything now comes from the shared kits of resources/global-theme.css:
+
+- `.hardis-page-head`: the header of every panel (tile + title + subtitle +
+  actions). Replaces the six variants that existed, and `<lightning-card>` as
+  panel chrome. Panel titles are the feature name and always have a subtitle.
+- `.hardis-panel-body`, `.hardis-status-card` (+ `.hardis-status-grid`) and
+  `.hardis-note`: the surfaces, the "one thing + its state + its action" rows
+  and the inline callouts, all with semantic states.
+- `.hardis-btn-tinted-{blue,green,red,amber}`: the only way to color a button.
+  The 47 filled `variant="brand" | "success" | "destructive"` buttons became
+  neutral buttons with a tint, so they adapt to both themes.
+
+The component stylesheets are now colorless: no hardcoded hex, no rgba surface,
+no `[data-theme]` duplication (the palette tokens switch through `light-dark()`
+on their own) and no font-family override. The legacy `header-*`, `status-card`,
+`command-icon-container` and `feature-icon-container` kits are deleted.
+
+Also fixed the Extension Settings "Language" tab, which displayed its raw i18n
+key, and added the missing panel subtitles in the nine locales.
+
+CLAUDE.md, .claude/skills/implement and .claude/skills/monitoring describe the
+unified system, so the next panel is built with it instead of around it.
+
+Verified in light and dark theme on every panel with `yarn screenshots`.
+
+* fix(screenshots): capture a panel only once it stopped rendering
+
+The DevOps Pipeline picture caught the loading spinner instead of the diagram:
+the mermaid bundle is fetched and the SVG built after the panel opens, which a
+fixed delay cannot cover. The harness now captures twice and compares the bytes,
+and only keeps the shot when the panel no longer changes.
+
+* feat(command-runner): collapse huge log lines, rerun a command, copy table cells
+
+- Log lines carrying a big JSON or a very long text now show only their
+  beginning, and open their complete content in a large modal that can be
+  copied or opened in a VS Code tab (new openTextDocument message)
+- A "Run again" button appears in the command tab header once the command is
+  over, whatever its status, and replays it with the same parameters
+- Right click on any s-hardis-datatable cell offers to copy its value
+
+* [Mega-Linter] Apply linters fixes
+
+* fix(design): switches without the Active/Inactive label, working Run again
+
+Every lightning-input toggle of the extension now hides its Active/Inactive
+status message, like the command runner ones: the label broke the alignment
+with neighboring buttons and fields (16 toggles in 11 panels).
+
+Run again sent the oclif command id reported by the CLI
+(hardis:org:refresh:after-refresh), which the background-mode gate rejected
+with "This command is not allowed". The panel opened at click time now carries
+the full command line the extension started, sent back to the webview when the
+CLI adopts the panel, so Run again replays the command with its original
+arguments - falling back to "sf <commandId>" for commands started outside of
+the extension.
+
+* feat(command-runner): show a progress of 100 steps as a percentage
+
+Commands reporting their progress out of exactly 100 steps are reporting a
+percentage: the progress widget now displays "42% complete" instead of
+"42 of 100 steps".
+
+* fix targetusername
+
+* feat(design): finish the body-chrome refit - every LWC panel on the shared hardis-* kit
+
+- New global-theme.css primitives: hardis-prop-grid, hardis-field-row (label + visible help + control),
+  hardis-card.selected, hardis-empty, hardis-group-actions, hardis-label-inline,
+  and --hardis-shadow-sm/md/lg elevation tokens
+- Data & Files Workbench: selectable workspace card rail, kit section headers with labeled
+  actions, prop grids, object cards with operation pills + chips, restyled tables with
+  colored source/target/log tags, kit empty states (fixes the broken white strip)
+- Extension Settings: field-row layout, real humanized labels (new tested labelHumanizer
+  util fixes 'If L W C'), descriptions always visible
+- Pipeline Settings: read-only booleans as Enabled/Disabled pills (no more disabled-looking
+  toggles), inline Docs links, branch chips, truncated URLs, org summary card on branch tabs,
+  last [data-theme] duplicated CSS rules removed
+- package.xml viewer: private 552-line design system replaced by the kit, hand-rolled modal
+  replaced with the standard slds-modal + accent strip
+- Monitoring Config, Documentation Workbench, Org Monitoring docs card, Metadata Retriever
+  overlay aligned on the kit
+- Mechanical sweep: 5 slds-notify_alert bars converted to hardis-note, brand spinners
+  neutralized, inline label styles removed, dead CSS rules deleted
+- 5 new i18n keys in all 9 locales; new unit tests (labelHumanizer, workbench selection
+  contract); SKILL.md kit docs updated
+
+* fix(design): post-refit review fixes - reliable panel init, compact section buttons
+
+- Webviews now send a webviewReady handshake and the panel re-sends its
+  initialization data: fixes panels stuck forever on their loading spinner
+  (Data Workbench) or opening empty (Pipeline Settings) when the initial
+  postMessage was dropped on slow startups
+- SharedMixin errorCallback surfaces child render errors as the error screen
+  with Try again instead of a frozen spinner
+- Local sfdx-hardis JSON schema resolution now works in every build layout
+  (tsc test host, webpack bundle, source checkout): Pipeline Settings no
+  longer require the remote schema fetch to render
+- Files Workbench section buttons use short labels (Edit / Delete workspace)
+  with the long text as tooltip; group-action buttons are compact single-line
+  kit-wide
+- Doc-screenshots fixture project gets pipeline settings values so the
+  Pipeline Settings screenshot renders a representative read-only view
+
+* fix(design): required labels on SLDS inputs + exactly-once panel initialization
+
+- Every lightning-input/combobox/textarea of the Extension Settings and
+  Pipeline Settings edit modes now carries its label (visually hidden):
+  lightning base components require it, and dev-mode bundles with active
+  asserts crashed the panel (Extension Settings error screen) or unmounted
+  fields on interaction (Pipeline Settings inputs disappearing on click)
+- The webview script URI is cache-busted like the stylesheets, and the blind
+  100ms initialization timer is removed: init data is delivered exactly once,
+  in answer to the webview's ready handshake (also removes a duplicated
+  metadata-types org call on Metadata Retriever open)
+
+* fix(design): resolve all 10 code-review findings on the body-chrome refit
+
+- Command runner: the webviewReady init resend is skipped once commandStatus
+  advanced past pending, so a CLI that streamed logs during webview boot no
+  longer gets its state wiped by the stale click-time snapshot
+- Restore the '+ PR' chip tint: .hardis-chip-create is emitted from
+  branchStrategyMermaidBuilder.ts, rule now lives in global-theme.css
+- Datatable file cells: .hardis-file-cell moved to global-theme.css
+  (component-scoped CSS cannot reach s-hardis-datatable cells), filenames
+  render one-line monospace as intended
+- New static .hardis-pill.hardis-status-info: operation and source pills no
+  longer pulse like running jobs
+- Org Monitoring: removed the six orphan status-button/primary classes and
+  the font-weight literal (SLDS bold utility instead)
+- package.xml viewer: doc-icon click no longer also toggles its section
+- Label humanizer keeps brand names capitalized (Salesforce, Git Bash,
+  GitHub...) with new unit tests
+- Workbench layout dedup: shared .hardis-split / .hardis-chip-row /
+  .hardis-workbench form-modal kit in global-theme.css replaces ~280
+  duplicated lines across dataWorkbench.css and filesWorkbench.css
+- Removed 45 dead i18n entries (5 keys x 9 locales)
+- Convention cleanup: extensionConfig no longer redefines .hardis-panel-body
+  (.ecfg-body wrapper), monitoringConfig bold via slds-text-title_bold
+- SKILL.md: documented the new kit classes and the JS/TS-composed-class and
+  datatable-cell-scoping gotchas
+
+* docs(changelog): keep only end-user facing wording for the panel redesign entries
+
+* fix(lint): resolve cspell unknown words (uppercases, uppercasing, outputfile)
+
+* [Mega-Linter] Apply linters fixes
+
+* fix(design): accessible labels for every SLDS form control + dev/prod webview parity
+
+- Every lightning-input/combobox/textarea/radio-group of the Data & Files
+  Workbench modals, Deployment Action editor, Documentation Config, Metadata
+  Retriever, Org Monitoring, package.xml and Command Runner prompts carries
+  its (visually hidden) label: lightning base components require it, and the
+  missing labels crashed panels or unmounted fields on interaction in
+  Extension Development Host builds (fields disappearing on click, broken
+  view after saving a workspace)
+- The Pipeline Settings multi-select also declares its source/selected
+  column labels, required by lightning-dual-listbox
+- The webview bundle now pins NODE_ENV=production in dev builds too, so the
+  dev-only assertions of lightning-base-components can no longer crash
+  panels that work in the shipped extension
+- New queryModeLabel i18n key (9 locales) for the Metadata Retriever mode
+  switcher accessibility
+
+* fix(design): text fields in settings rows stretch to fit long values
+
+Field-row controls holding a free-text/number input or a textarea now grow
+into the row's free space (capped at min(65%, 640px)) instead of shrinking
+to the browser's ~20-character intrinsic input width, so URLs and regexes
+stay fully visible. Comboboxes, toggles, checkboxes and buttons keep the
+compact right-aligned column. Kit-level rule, applies to every field-row
+consumer (Pipeline Settings, Extension Settings, Monitoring Config...).
+
+* fixes
+
+* fix
+
+---------
+
+Co-authored-by: nvuillam <17500430+nvuillam@users.noreply.github.com>

@@ -28,6 +28,8 @@ original, and the script checks the round trip.
 | `pack_inputs.py` | `*.jsonl.xz` next to the inputs | compresses the inputs for git (run after stage 12b or 14 changes) |
 | `pack_stage14.py` | `data/processed/before_after/stage14_omniccg_0.90.tar.xz` (+ `.meta.json`) | replication package of stage 14: per project the provenance, configs, logs, MeClonDe pair files per commit and OmniCCG XML; not needed by the scripts here |
 | `message_terms.py` | `message_terms_summary.csv`, `message_terms_hits.csv` | the skill duplication terms (`config/heuristics/skill_terms_v1.yaml`) applied to full commit messages; the adoption commit (point 0) is counted apart |
+| `message_human.py` | `message_human_summary.csv`, `message_human_agreement.csv` | final message result: the researcher's labels of the 23 matched commits (`data/manual/commit_review/revisao_humano.csv`) per project and window, and their agreement with Claude's |
+| `make_commit_review.py` | `data/manual/commit_review/` | the blind review sheet (without Claude's verdict) and one text file per full message |
 | `message_agent.py` | `message_agent_labels.csv`, `message_agent_summary.csv`, `message_agent/` (prompts, raw CLI output, `run.json`) | the commits matched by `message_terms.py` (full windows, 23 commits) checked by Claude as true or false matches, same method as the skill labeling: one fresh tool-less `claude -p` session per commit, model `claude-opus-5-5`, prompt `config/prompts/commit_labeling_v1.md`; also the action (removes, introduces, other) and whether duplication is the main purpose. Needs the Claude Code CLI logged in; `--summary` rebuilds the tables from the stored output |
 
 Run from this folder, with the project environment:
@@ -50,8 +52,18 @@ uv run python message_terms.py
   matching item counts as a whole commit. Planned fixes: count message items instead of
   commits, and check whether the genealogy shows an effect (death, subtraction, consistent
   change) at the matching commits.
-- A manual reading of the 16 non-adoption hits of the 3 projects (in the conversation, not a
-  formal coding) judged 2 of 3 before and 11 of 13 after to be about code duplication; the others
-  were duplicate UI commands, duplicate runtime calls, or duplicate CI steps. `message_agent.py`
-  (2026-12-11) judged 2 of 3 before and 12 of 13 after true (k commits on each side); the 3 adoption commits are false
-  (they add a skill, not change duplicated code). Its labels are not validated by a person.
+- **Final message result: the researcher's labels** (`message_human.py`, 2026-12-11). The
+  researcher labeled all 23 keyword-matched commits (a census of the matches, not a sample),
+  so Claude's labels (`message_agent.py`) are kept only as a note on agreement: 21 of 23 on
+  "about duplication" (kappa 0.75), 7 of 23 on "main purpose" (kappa 0.05). In the symmetric
+  windows (k commits on each side, adoption commits apart): 2 of 3 matches true before, 12 of 13
+  after; duplication is a main purpose in 1 before and 12 after. Pooled over the 3 projects, true
+  commits go from 2 of 564 to 12 of 564 (Fisher p = 0.012; per project not significant).
+- Labeling rules (confirmed by the researcher): a commit is about duplication when the message
+  says it removes, refactors, copies or detects duplicated source code; duplicate CI steps,
+  runtime commands, UI or docs entries do not count. A squashed pull request is a set of several
+  commits: one item dedicated to duplicated code (e.g. "refactor(pipeline): reuse the merge date
+  sort helper instead of duplicating it") makes duplication a main purpose. Eight labels of the
+  review sheet were changed to follow these rules (column `correction`).
+- Commits without a keyword match (1,563) were not read: duplication work described in other
+  words is missed (a limit of the keyword search, not of the review).

@@ -1,0 +1,13 @@
+cut,repo_full_name,window,commits_excl_adoption,matched,true,false,true_main_purpose,adoption_commit_true
+full,Cosmian/kms,before,253,1,1,0,1,false
+full,Cosmian/kms,after,439,8,6,2,6,false
+full,SheepReaper/IHeartFiction,before,182,0,0,0,0,true
+full,SheepReaper/IHeartFiction,after,351,2,2,0,2,true
+full,hardisgroupcom/vscode-sfdx-hardis,before,129,2,1,1,0,true
+full,hardisgroupcom/vscode-sfdx-hardis,after,229,7,7,0,7,true
+symmetric,Cosmian/kms,before,253,1,1,0,1,false
+symmetric,Cosmian/kms,after,253,5,4,1,4,false
+symmetric,SheepReaper/IHeartFiction,before,182,0,0,0,0,true
+symmetric,SheepReaper/IHeartFiction,after,182,2,2,0,2,true
+symmetric,hardisgroupcom/vscode-sfdx-hardis,before,129,2,1,1,0,true
+symmetric,hardisgroupcom/vscode-sfdx-hardis,after,129,6,6,0,6,true

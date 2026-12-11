@@ -1,0 +1,19 @@
+hardisgroupcom/vscode-sfdx-hardis  effd5bea338c02d2f6d5ab2c78a762e7926d86cd
+https://github.com/hardisgroupcom/vscode-sfdx-hardis/commit/effd5bea338c02d2f6d5ab2c78a762e7926d86cd
+window=before point_index=-76 adoption=False
+matched terms: refactor_dup_or_repeated
+matched text: Refactors duplicate
+========================================================================
+Improves duplicate command prevention (#349)
+
+* Improves duplicate command prevention
+
+Refactors duplicate command prevention by implementing a timeout.
+
+This removes the reliance on `sentToTerminal` and introduces a 3-second timeout after a command is sent to the terminal. This prevents duplicate commands from being executed within a short timeframe, improving the reliability of command execution.
+
+* [Mega-Linter] Apply linters fixes
+
+---------
+
+Co-authored-by: nvuillam <17500430+nvuillam@users.noreply.github.com>

@@ -1,0 +1,42 @@
+Cosmian/kms  dd67ddfa19f4898cb24c29d17505a42d94a6541f
+https://github.com/Cosmian/kms/commit/dd67ddfa19f4898cb24c29d17505a42d94a6541f
+window=before point_index=-20 adoption=False
+matched terms: remove_duplication;refactor_dup_or_repeated
+matched text: remove duplicated; refactor: remove duplicated
+========================================================================
+refactor: remove duplicated clap tests in favor of ckms tests (#972)
+
+* refactor: compactify client crates - remove duplicated tests, add activate macro, extract shared encrypt/decrypt
+
+- Delete duplicated tests from clap that are already in ckms (10,000+ lines removed)
+- Port remaining tests from clap to ckms CLI-level (security, error_messages, mac, opaque_object)
+- Add define_activate_key_action! macro to eliminate 5 identical activate structs
+- Extract shared run_encrypt/run_decrypt helpers for EC and RSA
+- Add test utilities: owner_config, load_client_config, run_ckms, force_save_kms_cli_config
+- Net reduction: ~4,600 lines in crate/clients/
+
+* refactor: focus on clap actions of CLI
+
+* chore: remove duplicated tests on clap actions
+
+* chore: update test_data repo
+
+* fix: PR review
+
+* fix: PR review
+
+* fix: gate force_save_kms_cli_config for non-Windows (unused on Windows)
+
+* fix: skip cert-auth tests on Windows (native-tls/SChannel cannot use PEM client certs)
+
+* fix: skip pb03 on Windows (combined cert+JWT causes SEC_E_DECRYPT_FAILURE)
+
+* fix: test
+
+* fix: PR review
+
+* fix(windows): avoid SChannel limitation using use_rustls_tls connector
+
+* fix(windows): avoid SChannel limitation using use_rustls_tls connector
+
+* chore: minor changes
