@@ -1,0 +1,35 @@
+{
+  "description": "Full message of every window commit of each selected project (interim/before_after/window_commit_messages.jsonl, stage 12b); same commits and order as window_commits.csv.",
+  "fields": [
+    {
+      "name": "repo_full_name",
+      "type": "string",
+      "description": "GitHub `owner/name`"
+    },
+    {
+      "name": "sha",
+      "type": "string",
+      "description": "Full commit hash"
+    },
+    {
+      "name": "window",
+      "type": "string",
+      "description": "`before` (ahead of the adoption commit) or `after`"
+    },
+    {
+      "name": "point_index",
+      "type": "integer",
+      "description": "Commits from adoption: -k..-1 before (baseline -1), 0 = adoption"
+    },
+    {
+      "name": "author_name",
+      "type": "string",
+      "description": "Commit author's name as recorded by git"
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "description": "Full commit message: subject, body and trailers"
+    }
+  ]
+}

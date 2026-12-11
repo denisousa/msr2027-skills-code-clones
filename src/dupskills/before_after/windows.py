@@ -234,6 +234,9 @@ WINDOW_COMMIT_COLUMNS = [
     "summary",
 ]
 
+# window_commit_messages.jsonl (stage 12b): the full message of every window commit.
+WINDOW_MESSAGE_FIELDS = ["repo_full_name", "sha", "window", "point_index", "author_name", "message"]
+
 
 def window_commits(
     repo: Repo, ref: str, name: str, since: date, until: date, adoption_sha: str
@@ -243,7 +246,8 @@ def window_commits(
     The range is OmniCCG's own (`eligible_commits`): the history of `ref`, merges included,
     filtered by committer date in UTC. Commits before the adoption commit in that order form the
     before window (`point_index` -k..-1, the baseline at -1); the adoption commit opens the after
-    window at 0.
+    window at 0. Each row also carries `author_name` and the full `message` (body and trailers
+    included), which go to `window_commit_messages.jsonl`, not to the CSV.
     """
     commits = list(
         repo.iter_commits(
@@ -270,6 +274,8 @@ def window_commits(
             "is_adoption": i == start,
             "is_baseline": i == start - 1,
             "summary": c.summary,
+            "author_name": c.author.name,
+            "message": c.message,
         }
         for i, c in enumerate(commits)
     ]

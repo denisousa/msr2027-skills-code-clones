@@ -29,11 +29,14 @@ OmniCCG were checked in `/home/denis/phd/OmniCCG/OmniCCG-CLI` at commit `7342c36
 
 ## R3. Version sampling (FR-011, FR-012)
 
-> **Revised 2026-12-10**: the 30-day sampling below is replaced by analyzing every commit
-> (spec FR-012). The bounds `S` and `U` are still computed as below, and OmniCCG runs with
-> `--since S --until U` and no `--every-days`, `--period` or `--fixed-leaps`, so it analyzes every
-> commit of `repo.iter_commits(HEAD, since, until)` (default-branch history, merges included).
-> The baseline is the last of these commits before the adoption commit.
+> **Revised 2026-12-10 and 2026-12-11**: the 30-day sampling below is replaced by analyzing
+> every commit (spec FR-012). The bounds `S` and `U` are still computed as below. Stage 12b
+> lists every commit of `repo.iter_commits(HEAD, since, until)` (default-branch history, merges
+> included) in `window_commits.csv` and in one `commits/<owner>__<name>.txt` per project, and
+> OmniCCG receives that list with `--commits` (OmniCCG spec 017), so the pipeline and OmniCCG
+> analyze the same commits. The baseline is the last commit before the adoption commit. There
+> are no `no_commits` points and nothing is carried forward, so the verification and the
+> "explicit list" alternative below no longer apply.
 
 - **Decision**: Use one OmniCCG run per project and threshold, with `--since S`,
   `--until U` and `--every-days 30`:
@@ -58,6 +61,16 @@ OmniCCG were checked in `/home/denis/phd/OmniCCG/OmniCCG-CLI` at commit `7342c36
   - Passing an explicit list of commits. Rejected because OmniCCG has no such option.
 
 ## R4. Detector settings (FR-013, FR-013a, FR-014)
+
+> **Revised 2026-12-11** (spec, *Clarifications*, session 2026-12-11): the comparator is
+> `ollama-cosine` with `qwen3-embedding:8b-q4_K_M`, served by a local Ollama, and the threshold is
+> an explicit 0.90 with no sensitivity runs. Unit, normalization, `min_lines` and `review` are
+> unchanged. This is one run per project. The adapter also records the threshold MeClonDe used,
+> its source (`explicit`) and the embedding model digest, and fails if the threshold differs
+> from the config. Embeddings are computed on the local machine, so no code leaves it. Reason:
+> in a pilot, the calibrated 0.7441 put 83–94% of the methods in clone classes; 0.90 put 40–60%.
+> 0.90 is not calibrated, and MeClonDe's thresholds were not validated for Rust or TypeScript.
+> The original decision follows.
 
 - **Decision**: Use OmniCCG's `meclonde` section with these settings:
   - `unit: methods`, `normalization: raw`, `min_lines: 5`, `review: none`;
@@ -133,8 +146,9 @@ OmniCCG were checked in `/home/denis/phd/OmniCCG/OmniCCG-CLI` at commit `7342c36
 - **Decision**: A lineage has late propagation in a window when it has an `Inconsistent`
   version followed by a `Consistent` version later in the same window. The first such pair of
   versions is recorded. Counting is per lineage, with each lineage counted at most once per
-  window. The result is reported as a lower bound, because 30-day sampling can merge a
-  divergence and its fix into one observed change.
+  window. (Until 2026-12-10 this was reported as a lower bound, because 30-day sampling could
+  merge a divergence and its fix into one observed change. Every commit is now analyzed, so the
+  caveat was removed from spec FR-026 on 2026-12-11.)
 - **Alternatives**: Barbour et al.'s token-level re-synchronization. Rejected because it needs
   every commit, not sampled versions.
 
@@ -161,6 +175,12 @@ OmniCCG were checked in `/home/denis/phd/OmniCCG/OmniCCG-CLI` at commit `7342c36
   the developer's own name.
 
 ## R11. Precision sample (FR-013b, FR-031)
+
+> **Revised 2026-12-11, design pending**: there are no sensitivity runs, so the 0.4676 run and
+> the bands below do not exist. The sample is drawn from the pairs of the 0.90 run. Its strata and
+> size are still to be decided with the researcher (handover, next step 3). It MUST cover pairs
+> that share a signature, such as an abstract method and its implementation (spec, session
+> 2026-12-11). The original decision follows.
 
 - **Decision**:
   - **Source**: for each analyzed version, OmniCCG writes the MeClonDe pairs to

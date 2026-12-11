@@ -15,10 +15,10 @@ All scripts share the same calling conventions:
 | `10_list_primary_projects.py` | 005 kept-skill list (`8_`, `data/processed/curation/kept_skills.csv` and `curation_decisions.csv`), RQ1 labels, GitSkills DB (read-only) | `interim/before_after/pinned/*`, `candidates.csv` (status `listed`) |
 | `11_clone_projects.py` | `candidates.csv` | `<paths.repos_dir>/<owner>__<name>/` (shared with 002), `interim/before_after/clone_log.csv` |
 | `12_select_projects.py` | `candidates.csv`, `clone_log.csv`, clones | `adoption.csv`, `candidates.csv` (rules, status, rank), `selection_summary.json` |
-| `12b_list_window_commits.py` | `candidates.csv` (selected), `adoption.csv`, clones | `window_commits.csv`; `commits/<owner>__<name>.txt`, one OmniCCG `--commits` list per project |
+| `12b_list_window_commits.py` | `candidates.csv` (selected), `adoption.csv`, clones | `window_commits.csv`; `window_commit_messages.jsonl` (full messages); `commits/<owner>__<name>.txt`, one OmniCCG `--commits` list per project |
 | `13_mark_agent_commits.py` | `adoption.csv`, clones, pinned skills | `commits.csv` |
-| `14_extract_genealogies.py` | `adoption.csv` (selected), clones | per project and threshold: OmniCCG output under `interim/before_after/omniccg/<repo>/<threshold>/`; `processed/before_after/versions.csv`, `observations.jsonl` |
-| `15_build_precision_sample.py` | OmniCCG pair files (threshold 0.4676) | `interim/before_after/precision_sample.csv` |
+| `14_extract_genealogies.py` | `candidates.csv` (selected), `adoption.csv`, `window_commits.csv`, clones | per project and threshold: OmniCCG output under `interim/before_after/omniccg/<repo>/<threshold>/`; `processed/before_after/versions.csv`, `observations.jsonl` |
+| `15_build_precision_sample.py` | OmniCCG pair files (threshold 0.90; design pending, research R11) | `interim/before_after/precision_sample.csv` |
 | `16_compute_version_metrics.py` | `versions.csv`, `observations.jsonl`, clones, `precision_sample.csv`, `manual/clone_precision/*.csv` | `version_metrics.csv`, `precision.csv` |
 | `17_compute_evolution.py` | `observations.jsonl`, `versions.csv`, `commits.csv` | `class_changes.csv`, `lifetimes.csv` |
 | `18_compare_windows.py` | outputs of 12, 16, 17; agent error (`5_`) | `comparison.csv`, `evolution_comparison.csv`, `its.csv`, `summary.json` |
@@ -27,7 +27,8 @@ All scripts share the same calling conventions:
 ## Script-specific options
 
 - **Script 14**: `--extractor {omniccg,stub}` (default from config) and `--threshold X`
-  (repeatable; default: all configured thresholds).
+  (repeatable; default: the main threshold and the sensitivity thresholds, today only 0.90).
+  Its log is `interim/before_after/omniccg/run.log`.
 - **Script 16**: runs without manual labels. `precision.csv` then has `labeled = 0`, and
   script 18 marks precision as missing instead of failing.
 
@@ -39,12 +40,14 @@ before_after:
   interval_days: 30                   # FR-012
   top_n: 10                           # FR-008
   min_commits_per_window: 10          # FR-007
-  main_threshold: 0.598               # FR-013a
-  sensitivity_thresholds: [0.4676, 0.75]
+  main_threshold: 0.90                # FR-013a, amended 2026-12-11
+  sensitivity_thresholds: []          # no sensitivity runs
   detector:
     unit: methods
     normalization: raw
-    comparator: char-ngram-dice
+    comparator: ollama-cosine
+    ollama_model: qwen3-embedding:8b-q4_K_M
+    threshold_source: explicit        # 0.90 is not a calibrated value
     min_lines: 5
     review: none
   precision_sample:

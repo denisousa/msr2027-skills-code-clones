@@ -51,6 +51,8 @@ population, cloning, adoption, and genealogy capabilities of 001/002.
   implementation) still score above 0.90; the precision sample (FR-013b) MUST measure this.
 - Q: How are the window commits analyzed? → A: OmniCCG `--commits` with the list of stage 12b
   (`user_settings.commits`); stage 14 writes `versions.csv` and `observations.jsonl`.
+- Q: Is late propagation still a lower bound (FR-026)? → A (researcher): No. The caveat came from
+  the 30-day sampling; every commit is now analyzed, so it is removed.
 
 ### Session 2026-12-10
 
@@ -263,8 +265,6 @@ which commits are marked, by which rule, and which class changes count as agent-
 - The primary label is agent-only and later found wrong by a human.
 - A genealogy spans adoption (born before, still alive after).
 - A window has no class change, so the share of consistent changes is undefined.
-- Several commits fall between two sampled versions, so an inconsistent change and its later
-  fix may be merged into one observed change and late propagation is missed.
 - Squash merges or rewritten history remove the trailers of agent commits.
 - The adoption commit itself is an agent commit.
 - Agent commits already exist in the before window (agent use predates the skill).
@@ -364,8 +364,8 @@ which commits are marked, by which rule, and which class changes count as agent-
   frequency of the `addition` evolution pattern in classes that already existed.
 - **FR-026**: Late propagation MUST be a genealogy with an inconsistent change followed by a
   consistent change at a later version of the same window. Per window, the number and share of
-  genealogies with late propagation MUST be reported, with both versions recorded. Because changes
-  are observed only between sampled versions, this MUST be reported as a lower bound.
+  genealogies with late propagation MUST be reported, with both versions recorded (amended
+  2026-12-11: every commit is analyzed, so it is no longer reported as a lower bound).
 - **FR-027**: Genealogy lifetime MUST be measured in days from the first to the last version in
   which the genealogy exists, within each window. Genealogies alive at the window end (for the
   before window, at adoption) MUST be censored, not treated as ended. Per project and window, the

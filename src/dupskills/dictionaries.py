@@ -752,6 +752,23 @@ DATASETS: dict[str, tuple[str, list[Field]]] = {
             ("summary", "string", "First line of the commit message"),
         ],
     ),
+    "before_after_window_commit_messages": (
+        "Full message of every window commit of each selected project "
+        "(interim/before_after/window_commit_messages.jsonl, stage 12b); same commits and "
+        "order as window_commits.csv.",
+        [
+            ("repo_full_name", "string", "GitHub `owner/name`"),
+            ("sha", "string", "Full commit hash"),
+            ("window", "string", "`before` (ahead of the adoption commit) or `after`"),
+            (
+                "point_index",
+                "integer",
+                "Commits from adoption: -k..-1 before (baseline -1), 0 = adoption",
+            ),
+            ("author_name", "string", "Commit author's name as recorded by git"),
+            ("message", "string", "Full commit message: subject, body and trailers"),
+        ],
+    ),
     "before_after_language_overrides": (
         "Researcher's corrections of a project's main language (config/before_after/"
         "language_overrides.csv, read by stage 10); hand-edited, one row per project.",

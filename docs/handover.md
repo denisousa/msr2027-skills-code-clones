@@ -70,10 +70,11 @@ GitSkills (44 GB) não é necessário para continuar.
 
 ## Próximos passos
 
-1. Conferir o fim do estágio 14 (`processed/before_after/versions.csv`: todos `analyzed`).
-2. Atualizar trechos da spec 004 que ainda descrevem amostragem de 30 dias e os limiares antigos:
-   `plan.md`, `data-model.md` ("Analyzed Version"), `contracts/genealogy-adapter-meclonde.md`,
-   `contracts/cli.md`, `research.md` (R4, R9 e as faixas da amostra de precisão).
+1. ~~Conferir o fim do estágio 14~~ (feito em 2026-12-11: 2.027 versões `analyzed`, 360.164
+   observações, 1 h 33 min).
+2. ~~Atualizar a spec 004~~ (feito em 2026-12-11: `plan.md`, `data-model.md`, contratos e
+   `research.md` R3, R4, R9 e R11). A FR-026 deixou de tratar a propagação tardia como limite
+   inferior (decisão do pesquisador).
 3. Redefinir a amostra de precisão (FR-013b, script 15): sem rodadas de sensibilidade, as faixas
    [0,4676, 0,598, 0,75] não se aplicam; amostrar os pares da rodada 0,90.
 4. Fases 5–7: métricas, evolução, comparação e figuras (scripts 13, 15–19).

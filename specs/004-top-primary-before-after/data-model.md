@@ -60,6 +60,18 @@ for it and `rule_language_supported` gives the reason.
 | `later_events` | string | `;`-joined `kind:item_id:sha7:date`, kind ∈ {`added` (another primary skill), `renamed`, `removed`}, up to the cut-off |
 | `skill_item_id`, `skill_path` | string | the skill whose commit is the adoption |
 
+### Window Commit Message — `interim/before_after/window_commit_messages.jsonl` (script 12b)
+
+One row per window commit, in the order of `window_commits.csv` (added 2026-12-11). Schema:
+`before_after_window_commit_messages.schema.json`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `repo_full_name`, `sha` | string | |
+| `window`, `point_index` | enum, integer | as in `window_commits.csv` |
+| `author_name` | string | as recorded by git |
+| `message` | string | full message: subject, body and trailers |
+
 ### Agent Commit — `interim/before_after/commits.csv` (script 13)
 
 One row per non-merge commit in [since, until]:
@@ -72,24 +84,32 @@ One row per non-merge commit in [since, until]:
 | `rule` | enum | `co_author_trailer`, `skill_mention`, `both`, `none` |
 | `agent_names` | string | matched names from the configured list |
 | `files` | string | `;`-joined paths changed against the first parent |
+| `message` | string | full commit message, trailers included (added 2026-12-11); newlines kept inside the quoted CSV field |
 
 ### Analyzed Version — `processed/before_after/versions.csv` (script 14)
+
+One row per (project, threshold, window commit). Every commit of the windows is a version
+(spec FR-012, amended 2026-12-10), so there are no intervals, no `no_commits` points and nothing
+is carried forward. Schema: `before_after_versions.schema.json`.
 
 | Field | Type | Notes |
 |---|---|---|
 | `repo_full_name`, `threshold` | string, float | |
-| `point_index` | integer | −n…−1 before, 0…n−1 after (0 is the first after-interval) |
-| `window` | enum | `before`, `after` |
-| `interval_start`, `interval_end` | date | |
-| `version_sha`, `committed_at` | string | empty when `no_commits` |
-| `status` | enum | `analyzed`, `no_commits`, `failed` |
-| `is_baseline` | boolean | last before-version |
-| `carried_from_sha` | string | for `no_commits` |
+| `history_index` | integer | position in OmniCCG's order, oldest first, from 0 |
+| `window` | enum | `before` (ahead of the adoption commit), `after` |
+| `point_index` | integer | commits from adoption: −k…−1 before (baseline −1), 0 = adoption, 0…m−1 after |
+| `version_sha`, `committed_at` | string | full hash; committer time in UTC (ISO 8601) |
+| `is_merge` | boolean | more than one parent |
+| `is_adoption` | boolean | the adoption commit (point 0) |
+| `is_baseline` | boolean | last commit before adoption (point −1) |
+| `status` | enum | `analyzed`, `failed` (the whole run of the project failed) |
+| `clone_classes` | integer | live clone classes at the version; empty when failed |
+| `clone_density` | float | OmniCCG clone density (%); empty when failed or unknown |
 
 ### Genealogy Observation — `processed/before_after/observations.jsonl` (script 14)
 
-One row per (lineage, version), following the 002 adapter contract plus `window`, `threshold`
-and `death_label`. The 002 fields are `genealogy_id`, `lineage_id`, `clone_class_id`,
+One row per (lineage, version), following the 002 adapter contract plus `window`,
+`point_index`, `threshold` and `death_label`. Schema: `before_after_observations.schema.json`. The 002 fields are `genealogy_id`, `lineage_id`, `clone_class_id`,
 `version_sha`, `change_pattern`, `evolution_pattern`, `state`, `fragments` (file, start and end
 lines), `birth_type` and `death_type`. See `contracts/genealogy-adapter-meclonde.md`.
 
@@ -97,7 +117,8 @@ lines), `birth_type` and `death_type`. See `contracts/genealogy-adapter-meclonde
 
 FR-016 per version and threshold: `clone_classes`, `cloned_fragments`, `cloned_lines`,
 `total_lines`, `clone_ratio`, `methods_total`, `methods_in_classes`, `methods_in_classes_share`,
-`largest_class`, `lineages_created`, `lineages_removed`, `carried_forward`.
+`largest_class`, `lineages_created`, `lineages_removed`. (`carried_forward` is dropped: every
+commit is analyzed, so no point is carried forward.)
 
 ### Class Change — `processed/before_after/class_changes.csv` (script 17)
 

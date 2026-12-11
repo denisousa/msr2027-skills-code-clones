@@ -108,7 +108,7 @@ window, and the top 10 by stars.
 | `10_list_primary_projects.py` | `data/interim/before_after/candidates.csv` (status `listed`), `pinned/` (inputs with SHA-256) | seconds |
 | `11_clone_projects.py` | clones in `paths.repos_dir` (shared with 002), `clone_log.csv`, `failures.csv` | minutes; resumable |
 | `12_select_projects.py` | `adoption.csv`, `candidates.csv` (rules, status, rank), `selection_summary.json` | minutes |
-| `12b_list_window_commits.py` | `window_commits.csv`, `commits/<owner>__<name>.txt` (OmniCCG `--commits` lists) | seconds |
+| `12b_list_window_commits.py` | `window_commits.csv`, `window_commit_messages.jsonl` (full messages), `commits/<owner>__<name>.txt` (OmniCCG `--commits` lists) | seconds |
 
 - Stage 10 lists the projects holding a `SKILL.md` copy of a kept skill; copies of a skill
   excluded only as a near-duplicate join through its representative.
@@ -119,7 +119,10 @@ window, and the top 10 by stars.
   summary reports the counts per reason and the shortfall below 10; no rule is relaxed.
 - Stage 10 applies the main-language corrections of `config/before_after/language_overrides.csv`.
 - Stage 12b lists every commit OmniCCG analyzes in the selected projects' windows (merges
-  included); OmniCCG reads the lists with `--commits` (OmniCCG spec 017).
+  included); OmniCCG reads the lists with `--commits` (OmniCCG spec 017). It also writes the
+  full message of each of these commits (subject, body and trailers) to
+  `window_commit_messages.jsonl`. This file is not committed; rerun stage 12b to rebuild it from
+  the clones.
 - The outputs of stages 10–12b are committed (see `data/README.md`), so the experiment continues
   without the GitSkills database: clone the selected projects with
   `11_clone_projects.py --rebuild --only <owner/name>` and go on from stage 14.

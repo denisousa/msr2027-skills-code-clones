@@ -3,7 +3,7 @@
 **Branch**: `004-top-primary-before-after` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `/specs/004-top-primary-before-after/spec.md` (amended
-2026-12-10)
+2026-12-10 and 2026-12-11)
 
 ## Summary
 
@@ -14,9 +14,11 @@ The pipeline works in three parts.
    at least as long as the skill's age and that have at least 10 commits in each window. Rank
    them by stars and keep up to 10. The feasibility snapshot left 4.
 2. **Genealogy.** For each selected project, OmniCCG builds one genealogy from every commit in
-   the windows around adoption (FR-012, amended 2026-12-10: 2,027 commits in the 4 projects).
-   Clones are detected with MeClonDe (`char-ngram-dice`, methods, raw code). OmniCCG runs once
-   per threshold: 0.598 (main), 0.4676 and 0.75.
+   the windows around adoption (FR-012, amended 2026-12-10: 2,027 commits in the 4 projects),
+   passed as an explicit list with `--commits`. Clones are detected with MeClonDe
+   (`ollama-cosine` with `qwen3-embedding:8b-q4_K_M`, methods, raw code) at the explicit
+   threshold 0.90 (FR-013a, amended 2026-12-11). OmniCCG runs once per project; there are no
+   sensitivity runs.
 3. **Analysis.** From the genealogies, compute two groups of measures:
    - **Clone amount**: classes, fragments, cloned lines and clone ratio (FR-016 and FR-017).
    - **Clone evolution**: share of consistent changes, how lineages end, `addition` and
@@ -32,8 +34,8 @@ The pipeline works in three parts.
   curation, whose kept list 004 reads; `9_` is the qualitative coding sheets.
 - **Reused code**: the tested `repos.py` and `genealogy/` modules move from the 002 experiment
   package into `src/dupskills/`, and the old paths keep re-exports. The OmniCCG adapter gains
-  MeClonDe settings and the `--since`/`--until`/`--every-days` sampling, with intervals anchored
-  at the adoption day (research R3).
+  MeClonDe settings and the `--commits` mode (OmniCCG spec 017), which analyzes exactly the
+  commits listed by stage 12b (research R3).
 - **Statistics**: lifelines (survival), statsmodels (interrupted time series) and SciPy (paired
   test).
 
@@ -45,8 +47,8 @@ The pipeline works in three parts.
 
 - Existing: pandas, GitPython, PyDriller, SciPy, pydantic-settings, frictionless, matplotlib.
 - New: **lifelines** (Kaplan-Meier, log-rank) and **statsmodels** (segmented regression).
-- External: OmniCCG CLI with MeClonDe (`/home/denis/phd/OmniCCG/OmniCCG-CLI`, commit `3079f1c`
-  or later) and git.
+- External: OmniCCG CLI with MeClonDe and `--commits` (`git@github.com:denisousa/OmniCCG.git`,
+  `main`, spec 017 or later), git, and a local Ollama serving `qwen3-embedding:8b-q4_K_M`.
 
 **Storage**:
 
@@ -65,10 +67,11 @@ the stub extractor; ruff.
 
 **Performance Goals**:
 
-- Up to 10 projects × 3 thresholds = 30 OmniCCG runs, each with at most ~2·n versions, where n is
-  the skill age in 30-day units.
-- MeClonDe with a textual comparator runs offline on the CPU. The expected time is hours, not
-  days. Resume is per project and threshold.
+- One OmniCCG run per selected project (4), each with every commit of its windows: 2,027
+  versions in all.
+- MeClonDe embeds methods with a local Ollama model, so no code leaves the machine. The real run
+  of 2026-12-11 took 1 h 33 min for the 4 projects (Cosmian/kms alone 70 min). Resume is per
+  project.
 
 **Constraints**:
 
@@ -80,7 +83,8 @@ the stub extractor; ruff.
 
 - The 62 primary skills, minus those 005 excludes, held by about 50 projects; up to 10 are
   analyzed (4 in the feasibility snapshot).
-- About 30 pairs per project to label by hand.
+- Pairs to label by hand per project: to be set when the precision sample is redefined for the
+  0.90 run (research R11).
 
 ## Constitution Check
 

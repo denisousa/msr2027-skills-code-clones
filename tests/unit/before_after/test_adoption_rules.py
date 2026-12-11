@@ -166,6 +166,9 @@ def test_window_commits_take_every_commit_of_the_range(history_repo):
     assert rows[3]["is_adoption"] and rows[3]["sha"] == sha
     assert rows[2]["is_merge"] and not rows[0]["is_merge"]
     assert rows[0]["committed_at"] == "2026-01-05T15:00:00+00:00"
+    # The full message starts with the summary and keeps the body; the author is recorded.
+    assert all(r["message"].startswith(r["summary"]) for r in rows)
+    assert all(r["author_name"] for r in rows)
 
 
 def test_window_commits_need_the_adoption_in_the_range(history_repo):

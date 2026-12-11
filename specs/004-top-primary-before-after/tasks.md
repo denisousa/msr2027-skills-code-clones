@@ -268,6 +268,7 @@ verify the marks, the rules, `agent_touched` and `not_attributable` (US6 scenari
   - a substring inside another word does not match;
   - merge commits are excluded;
   - `files` comes from the first-parent diff;
+  - `message` is the full commit message, body and trailers included, and survives a CSV round trip with its newlines (added 2026-12-11);
   - a class change is `agent_touched` when an agent commit in (v(i−1), v(i)] changed a fragment's file at v(i) or v(i−1);
   - a project with no agent commit in `after` is `not_attributable`.
 
@@ -276,12 +277,12 @@ verify the marks, the rules, `agent_touched` and `not_attributable` (US6 scenari
 - [ ] T049 [US6] Implement src/dupskills/before_after/agent_commits.py:
   - `mark_commits(repo, branch, since, until, adoption_at, skill_names, trailers)` gives the "Agent Commit" fields of data-model.md, with `rule` ∈ {co_author_trailer, skill_mention, both, none} and `window` ∈ {before, after};
   - `touched(class_changes, commits, observations)` fills `agent_touched` and `agent_commit_shas`.
-- [ ] T050 [US6] Create scripts/13_mark_agent_commits.py, which writes `interim/before_after/commits.csv`. Make scripts/17_compute_evolution.py read `commits.csv` and fill `agent_touched` through `touched()`.
+- [ ] T050 [US6] Create scripts/13_mark_agent_commits.py, which writes `interim/before_after/commits.csv`, with the full commit `message` in each row (2026-12-11). Make scripts/17_compute_evolution.py read `commits.csv` and fill `agent_touched` through `touched()`.
 - [ ] T051 [US6] Extend `evolution_comparison` in src/dupskills/before_after/compare.py and scripts/18_compare_windows.py:
   - `consistent_share_agent`, `consistent_share_not_agent` and endings per group, in the after window;
   - `attribution = not_attributable` when there is no agent commit;
   - agent commit counts per window in `summary.json`.
-- [ ] T052 [US6] Add the schema `before_after_commits` to src/dupskills/dictionaries.py and docs/data-dictionary/
+- [ ] T052 [US6] Add the schema `before_after_commits` (including `message`) to src/dupskills/dictionaries.py and docs/data-dictionary/
 - [ ] T053 [US6] Extend tests/integration/test_before_after.py with script 13 and the agent fields of 17 and 18, checking SC-010
 
 ---
@@ -309,7 +310,7 @@ project has its figures.
 ## Phase 9: Polish & Cross-Cutting
 
 - [ ] T059 [P] Document scripts 10–19, the human precision-labeling step and the dependency on script 8 in docs/reproduce.md
-- [ ] T060 [P] Update docs/metodologia.md with the second research question (clone evolution), its measures and the threats to validity: no control group, agent commits as a lower bound, late propagation as a lower bound, and the adoption-day rounding
+- [ ] T060 [P] Update docs/metodologia.md with the second research question (clone evolution), its measures and the threats to validity: no control group, agent commits as a lower bound, and the adoption-day rounding
 - [ ] T061 Align FR-001 in specs/004-top-primary-before-after/spec.md with 005 FR-009 (read the curated kept list), recorded as a clarification dated on the day of the change
 - [ ] T062 Run `uv run ruff check .` and `uv run pytest`, and fix any failure
 - [ ] T063 Run quickstart.md "Full run" on the real data (after 005 and the human labeling), and record the run date and the selection counts in the Assumptions of spec.md

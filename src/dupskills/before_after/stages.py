@@ -17,6 +17,7 @@ from dupskills.before_after.selection import (
 from dupskills.before_after.windows import (
     ADOPTION_COLUMNS,
     WINDOW_COMMIT_COLUMNS,
+    WINDOW_MESSAGE_FIELDS,
     adoption_row,
     commit_list_text,
     has_source_files,
@@ -24,7 +25,14 @@ from dupskills.before_after.windows import (
 )
 from dupskills.cli import StageContext, StageError
 from dupskills.gitskills import connect_ro, copies_by_sha, repos_by_name
-from dupskills.io import log_failure, write_csv, write_json, write_provenance
+from dupskills.io import (
+    log_failure,
+    read_jsonl,
+    write_csv,
+    write_json,
+    write_jsonl,
+    write_provenance,
+)
 from dupskills.repos import clone_or_update
 from dupskills.timeutil import to_iso
 
@@ -299,9 +307,17 @@ def list_window_commits(ctx: StageContext) -> None:
         ctx.log.info("%s commits=%d", name, len(found))
     path = out / "window_commits.csv"
     table = pd.DataFrame(rows, columns=WINDOW_COMMIT_COLUMNS)
+    messages_path = out / "window_commit_messages.jsonl"
+    messages = [{k: r[k] for k in WINDOW_MESSAGE_FIELDS} for r in rows]
     if only and path.exists():  # keep the projects this run did not touch
         kept = pd.read_csv(path, keep_default_na=False)
         table = pd.concat([kept[~kept["repo_full_name"].isin(only)], table])
+    if only and messages_path.exists():
+        kept_messages = [m for m in read_jsonl(messages_path) if m["repo_full_name"] not in only]
+        messages = kept_messages + messages
     write_csv(table, path)
+    write_jsonl(messages, messages_path)
     params = {"ref": REF, "lists": str(lists)}
-    _provenance(ctx, path, [out / "candidates.csv", out / "adoption.csv"], params)
+    inputs = [out / "candidates.csv", out / "adoption.csv"]
+    _provenance(ctx, path, inputs, params)
+    _provenance(ctx, messages_path, inputs, params)

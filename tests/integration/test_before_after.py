@@ -196,6 +196,13 @@ def test_us2_genealogies_with_stub(selected):
     result = run_script("14_extract_genealogies", db, data, "--extractor", "stub", **env)
     assert result.returncode == 0, result.stderr
     commits = pd.read_csv(data.joinpath(*BA, "window_commits.csv"), keep_default_na=False)
+    assert "message" not in commits.columns
+    messages_path = data.joinpath(*BA, "window_commit_messages.jsonl")
+    messages = [json.loads(line) for line in messages_path.open()]
+    assert [m["sha"] for m in messages] == list(commits["sha"])
+    summaries = commits["summary"]
+    assert all(m["message"].startswith(s) for m, s in zip(messages, summaries, strict=True))
+    assert data.joinpath(*BA, "window_commit_messages.jsonl.meta.json").exists()
     processed = data / "processed" / "before_after"
     versions = pd.read_csv(processed / "versions.csv", keep_default_na=False)
     # Every window commit is one analyzed version of the (single) threshold, in history order.
