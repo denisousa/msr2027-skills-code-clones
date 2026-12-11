@@ -14,7 +14,10 @@ The pipeline keeps three layers apart (FR-028):
 Exception: the selection outputs of feature 004 (`interim/before_after/candidates.csv`,
 `clone_log.csv`, `adoption.csv`, `selection_summary.json`, `window_commits.csv`, the
 `commits/*.txt` OmniCCG lists, and their sidecars) are committed with `git add -f`, so the
-experiment can continue on another machine without the GitSkills database.
+experiment can continue on another machine without the GitSkills database. So is the stage 14
+summary `processed/before_after/versions.csv` (with its sidecar); `observations.jsonl` (408 MB)
+and the raw OmniCCG output are not committed. The exploratory analyses of
+`experiments/before_after_exploratory/` keep their small result tables in that folder.
 
 Every dataset has a `.meta.json` provenance sidecar. Nothing in this folder is edited by hand,
 except reviewer sheets under `interim/validation/`. The folder is git-ignored; see

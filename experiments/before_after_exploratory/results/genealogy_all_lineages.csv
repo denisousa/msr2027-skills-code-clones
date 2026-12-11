@@ -1,0 +1,9 @@
+repo_full_name,commits_per_window,window,lineages,born,present_at_first_commit,consistent,inconsistent,consistent_share,additions,subtractions,deaths
+Cosmian/kms,253,before,371,133,233,61,167,0.2675,40,55,34
+Cosmian/kms,253,after,507,166,0,92,167,0.3552,40,48,29
+hardisgroupcom/vscode-sfdx-hardis,129,before,39,14,25,8,13,0.381,0,4,2
+hardisgroupcom/vscode-sfdx-hardis,129,after,59,22,0,15,13,0.5357,6,6,4
+SheepReaper/IHeartFiction,182,before,79,19,59,6,29,0.1714,4,4,1
+SheepReaper/IHeartFiction,182,after,91,12,0,11,26,0.2973,7,5,2
+scylladb/coodie,63,before,51,48,0,31,8,0.7949,3,14,7
+scylladb/coodie,63,after,71,25,0,6,12,0.3333,3,6,1
